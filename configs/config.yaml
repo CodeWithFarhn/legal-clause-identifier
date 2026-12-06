@@ -1,0 +1,35 @@
+# Project configuration for Explainable Legal Document Reasoning System (CSL-441)
+
+seed: 42
+
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+paths:
+  raw_dir: data/raw
+  cuad_dir: data/raw/cuad
+  ledgar_dir: data/raw/ledgar
+  splits_file: data/splits/split.json
+  splits_sha256: data/splits/split.json.sha256
+  processed_clauses: data/processed/clauses.csv
+  reports_dir: reports
+
+# Approved 10 multi-label CUAD categories (all-zero rows = no key clause).
+categories:
+  - Governing Law
+  - Anti-Assignment
+  - Cap On Liability
+  - Uncapped Liability
+  - Termination For Convenience
+  - Renewal Term
+  - Notice Period To Terminate Renewal
+  - Non-Compete
+  - Exclusivity
+  - Audit Rights
+
+# LEDGAR labels that map cleanly to CUAD categories (training-only supplement, optional).
+ledgar_clean_mapping:
+  Governing Laws: Governing Law
+  Assignments: Anti-Assignment
