@@ -1,0 +1,1179 @@
+{
+  "baseline_with_headings": {
+    "per_category": {
+      "Governing Law": {
+        "clause": {
+          "precision": 0.536,
+          "recall": 0.9710144927536232,
+          "f1": 0.6907216494845361
+        },
+        "contract": {
+          "precision": 0.9696969696969697,
+          "recall": 0.9846153846153847,
+          "f1": 0.9770992366412213
+        }
+      },
+      "Anti-Assignment": {
+        "clause": {
+          "precision": 0.9767441860465116,
+          "recall": 0.5185185185185185,
+          "f1": 0.6774193548387096
+        },
+        "contract": {
+          "precision": 1.0,
+          "recall": 0.7321428571428571,
+          "f1": 0.845360824742268
+        }
+      },
+      "Cap On Liability": {
+        "clause": {
+          "precision": 0.6071428571428571,
+          "recall": 0.18478260869565216,
+          "f1": 0.2833333333333333
+        },
+        "contract": {
+          "precision": 0.95,
+          "recall": 0.41304347826086957,
+          "f1": 0.5757575757575758
+        }
+      },
+      "Uncapped Liability": {
+        "clause": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "contract": {
+          "precision": 1.0,
+          "recall": 0.0625,
+          "f1": 0.11764705882352941
+        }
+      },
+      "Termination For Convenience": {
+        "clause": {
+          "precision": 0.3695652173913043,
+          "recall": 0.5,
+          "f1": 0.425
+        },
+        "contract": {
+          "precision": 0.65625,
+          "recall": 0.7777777777777778,
+          "f1": 0.711864406779661
+        }
+      },
+      "Renewal Term": {
+        "clause": {
+          "precision": 0.7727272727272727,
+          "recall": 0.5483870967741935,
+          "f1": 0.6415094339622641
+        },
+        "contract": {
+          "precision": 0.9411764705882353,
+          "recall": 0.6153846153846154,
+          "f1": 0.7441860465116279
+        }
+      },
+      "Notice Period To Terminate Renewal": {
+        "clause": {
+          "precision": 1.0,
+          "recall": 0.058823529411764705,
+          "f1": 0.1111111111111111
+        },
+        "contract": {
+          "precision": 1.0,
+          "recall": 0.0625,
+          "f1": 0.11764705882352941
+        }
+      },
+      "Non-Compete": {
+        "clause": {
+          "precision": 0.38461538461538464,
+          "recall": 0.3448275862068966,
+          "f1": 0.36363636363636365
+        },
+        "contract": {
+          "precision": 0.8,
+          "recall": 0.4444444444444444,
+          "f1": 0.5714285714285714
+        }
+      },
+      "Exclusivity": {
+        "clause": {
+          "precision": 0.27522935779816515,
+          "recall": 0.46875,
+          "f1": 0.3468208092485549
+        },
+        "contract": {
+          "precision": 0.5128205128205128,
+          "recall": 0.7407407407407407,
+          "f1": 0.6060606060606061
+        }
+      },
+      "Audit Rights": {
+        "clause": {
+          "precision": 0.8571428571428571,
+          "recall": 0.21052631578947367,
+          "f1": 0.3380281690140845
+        },
+        "contract": {
+          "precision": 1.0,
+          "recall": 0.3125,
+          "f1": 0.47619047619047616
+        }
+      }
+    },
+    "macro_clause": {
+      "precision": 0.5779167132864351,
+      "recall": 0.3805630148150122,
+      "f1": 0.3877580224628957
+    },
+    "macro_contract": {
+      "precision": 0.8829943953105719,
+      "recall": 0.5145649298366689,
+      "f1": 0.5743241861759066
+    }
+  },
+  "baseline_no_headings": {
+    "per_category": {
+      "Governing Law": {
+        "clause": {
+          "precision": 0.5447154471544715,
+          "recall": 0.9710144927536232,
+          "f1": 0.6979166666666666
+        },
+        "contract": {
+          "precision": 0.9696969696969697,
+          "recall": 0.9846153846153847,
+          "f1": 0.9770992366412213
+        }
+      },
+      "Anti-Assignment": {
+        "clause": {
+          "precision": 0.9767441860465116,
+          "recall": 0.5185185185185185,
+          "f1": 0.6774193548387096
+        },
+        "contract": {
+          "precision": 1.0,
+          "recall": 0.7321428571428571,
+          "f1": 0.845360824742268
+        }
+      },
+      "Cap On Liability": {
+        "clause": {
+          "precision": 0.5294117647058824,
+          "recall": 0.09782608695652174,
+          "f1": 0.1651376146788991
+        },
+        "contract": {
+          "precision": 0.9230769230769231,
+          "recall": 0.2608695652173913,
+          "f1": 0.4067796610169492
+        }
+      },
+      "Uncapped Liability": {
+        "clause": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "contract": {
+          "precision": 1.0,
+          "recall": 0.0625,
+          "f1": 0.11764705882352941
+        }
+      },
+      "Termination For Convenience": {
+        "clause": {
+          "precision": 0.37777777777777777,
+          "recall": 0.5,
+          "f1": 0.43037974683544306
+        },
+        "contract": {
+          "precision": 0.6774193548387096,
+          "recall": 0.7777777777777778,
+          "f1": 0.7241379310344828
+        }
+      },
+      "Renewal Term": {
+        "clause": {
+          "precision": 0.7727272727272727,
+          "recall": 0.5483870967741935,
+          "f1": 0.6415094339622641
+        },
+        "contract": {
+          "precision": 0.9411764705882353,
+          "recall": 0.6153846153846154,
+          "f1": 0.7441860465116279
+        }
+      },
+      "Notice Period To Terminate Renewal": {
+        "clause": {
+          "precision": 1.0,
+          "recall": 0.058823529411764705,
+          "f1": 0.1111111111111111
+        },
+        "contract": {
+          "precision": 1.0,
+          "recall": 0.0625,
+          "f1": 0.11764705882352941
+        }
+      },
+      "Non-Compete": {
+        "clause": {
+          "precision": 0.38461538461538464,
+          "recall": 0.3448275862068966,
+          "f1": 0.36363636363636365
+        },
+        "contract": {
+          "precision": 0.8,
+          "recall": 0.4444444444444444,
+          "f1": 0.5714285714285714
+        }
+      },
+      "Exclusivity": {
+        "clause": {
+          "precision": 0.2692307692307692,
+          "recall": 0.4375,
+          "f1": 0.3333333333333333
+        },
+        "contract": {
+          "precision": 0.5263157894736842,
+          "recall": 0.7407407407407407,
+          "f1": 0.6153846153846154
+        }
+      },
+      "Audit Rights": {
+        "clause": {
+          "precision": 0.8571428571428571,
+          "recall": 0.21052631578947367,
+          "f1": 0.3380281690140845
+        },
+        "contract": {
+          "precision": 1.0,
+          "recall": 0.3125,
+          "f1": 0.47619047619047616
+        }
+      }
+    },
+    "macro_clause": {
+      "precision": 0.5712365459400927,
+      "recall": 0.36874236264109916,
+      "f1": 0.3758471794076875
+    },
+    "macro_contract": {
+      "precision": 0.8837685507674522,
+      "recall": 0.49934753853232106,
+      "f1": 0.5595861480597272
+    }
+  },
+  "decision_tree_with_headings": {
+    "per_category": {
+      "Governing Law": {
+        "clause": {
+          "precision": 0.5284552845528455,
+          "recall": 0.9420289855072463,
+          "f1": 0.6770833333333334
+        },
+        "contract": {
+          "precision": 1.0,
+          "recall": 0.9538461538461539,
+          "f1": 0.9763779527559056
+        }
+      },
+      "Anti-Assignment": {
+        "clause": {
+          "precision": 0.6626506024096386,
+          "recall": 0.6790123456790124,
+          "f1": 0.6707317073170732
+        },
+        "contract": {
+          "precision": 0.9607843137254902,
+          "recall": 0.875,
+          "f1": 0.9158878504672897
+        }
+      },
+      "Cap On Liability": {
+        "clause": {
+          "precision": 0.3986013986013986,
+          "recall": 0.6195652173913043,
+          "f1": 0.4851063829787234
+        },
+        "contract": {
+          "precision": 0.7924528301886793,
+          "recall": 0.9130434782608695,
+          "f1": 0.8484848484848485
+        }
+      },
+      "Uncapped Liability": {
+        "clause": {
+          "precision": 0.1262135922330097,
+          "recall": 0.6842105263157895,
+          "f1": 0.21311475409836064
+        },
+        "contract": {
+          "precision": 0.32608695652173914,
+          "recall": 0.9375,
+          "f1": 0.4838709677419355
+        }
+      },
+      "Termination For Convenience": {
+        "clause": {
+          "precision": 0.17647058823529413,
+          "recall": 0.7941176470588235,
+          "f1": 0.2887700534759358
+        },
+        "contract": {
+          "precision": 0.4067796610169492,
+          "recall": 0.8888888888888888,
+          "f1": 0.5581395348837209
+        }
+      },
+      "Renewal Term": {
+        "clause": {
+          "precision": 0.0873015873015873,
+          "recall": 0.7096774193548387,
+          "f1": 0.15547703180212014
+        },
+        "contract": {
+          "precision": 0.3709677419354839,
+          "recall": 0.8846153846153846,
+          "f1": 0.5227272727272727
+        }
+      },
+      "Notice Period To Terminate Renewal": {
+        "clause": {
+          "precision": 0.0963855421686747,
+          "recall": 0.47058823529411764,
+          "f1": 0.16
+        },
+        "contract": {
+          "precision": 0.25,
+          "recall": 0.75,
+          "f1": 0.375
+        }
+      },
+      "Non-Compete": {
+        "clause": {
+          "precision": 0.0797872340425532,
+          "recall": 0.5172413793103449,
+          "f1": 0.1382488479262673
+        },
+        "contract": {
+          "precision": 0.3076923076923077,
+          "recall": 0.8888888888888888,
+          "f1": 0.45714285714285713
+        }
+      },
+      "Exclusivity": {
+        "clause": {
+          "precision": 0.2620689655172414,
+          "recall": 0.59375,
+          "f1": 0.36363636363636365
+        },
+        "contract": {
+          "precision": 0.4782608695652174,
+          "recall": 0.8148148148148148,
+          "f1": 0.6027397260273972
+        }
+      },
+      "Audit Rights": {
+        "clause": {
+          "precision": 0.3018867924528302,
+          "recall": 0.8421052631578947,
+          "f1": 0.4444444444444444
+        },
+        "contract": {
+          "precision": 0.6976744186046512,
+          "recall": 0.9375,
+          "f1": 0.8
+        }
+      }
+    },
+    "macro_clause": {
+      "precision": 0.27198215875150733,
+      "recall": 0.6852297019069373,
+      "f1": 0.35966129190126217
+    },
+    "macro_contract": {
+      "precision": 0.5590699099250519,
+      "recall": 0.8844097609315,
+      "f1": 0.6540371010231227
+    }
+  },
+  "decision_tree_with_headings_ledgar": {
+    "per_category": {
+      "Governing Law": {
+        "clause": {
+          "precision": 0.7294117647058823,
+          "recall": 0.8985507246376812,
+          "f1": 0.8051948051948052
+        },
+        "contract": {
+          "precision": 0.9833333333333333,
+          "recall": 0.9076923076923077,
+          "f1": 0.944
+        }
+      },
+      "Anti-Assignment": {
+        "clause": {
+          "precision": 0.29357798165137616,
+          "recall": 0.7901234567901234,
+          "f1": 0.4280936454849498
+        },
+        "contract": {
+          "precision": 0.8571428571428571,
+          "recall": 0.9642857142857143,
+          "f1": 0.907563025210084
+        }
+      },
+      "Cap On Liability": {
+        "clause": {
+          "precision": 0.3986013986013986,
+          "recall": 0.6195652173913043,
+          "f1": 0.4851063829787234
+        },
+        "contract": {
+          "precision": 0.7924528301886793,
+          "recall": 0.9130434782608695,
+          "f1": 0.8484848484848485
+        }
+      },
+      "Uncapped Liability": {
+        "clause": {
+          "precision": 0.1262135922330097,
+          "recall": 0.6842105263157895,
+          "f1": 0.21311475409836064
+        },
+        "contract": {
+          "precision": 0.32608695652173914,
+          "recall": 0.9375,
+          "f1": 0.4838709677419355
+        }
+      },
+      "Termination For Convenience": {
+        "clause": {
+          "precision": 0.17647058823529413,
+          "recall": 0.7941176470588235,
+          "f1": 0.2887700534759358
+        },
+        "contract": {
+          "precision": 0.4067796610169492,
+          "recall": 0.8888888888888888,
+          "f1": 0.5581395348837209
+        }
+      },
+      "Renewal Term": {
+        "clause": {
+          "precision": 0.0873015873015873,
+          "recall": 0.7096774193548387,
+          "f1": 0.15547703180212014
+        },
+        "contract": {
+          "precision": 0.3709677419354839,
+          "recall": 0.8846153846153846,
+          "f1": 0.5227272727272727
+        }
+      },
+      "Notice Period To Terminate Renewal": {
+        "clause": {
+          "precision": 0.0963855421686747,
+          "recall": 0.47058823529411764,
+          "f1": 0.16
+        },
+        "contract": {
+          "precision": 0.25,
+          "recall": 0.75,
+          "f1": 0.375
+        }
+      },
+      "Non-Compete": {
+        "clause": {
+          "precision": 0.0797872340425532,
+          "recall": 0.5172413793103449,
+          "f1": 0.1382488479262673
+        },
+        "contract": {
+          "precision": 0.3076923076923077,
+          "recall": 0.8888888888888888,
+          "f1": 0.45714285714285713
+        }
+      },
+      "Exclusivity": {
+        "clause": {
+          "precision": 0.2620689655172414,
+          "recall": 0.59375,
+          "f1": 0.36363636363636365
+        },
+        "contract": {
+          "precision": 0.4782608695652174,
+          "recall": 0.8148148148148148,
+          "f1": 0.6027397260273972
+        }
+      },
+      "Audit Rights": {
+        "clause": {
+          "precision": 0.3018867924528302,
+          "recall": 0.8421052631578947,
+          "f1": 0.4444444444444444
+        },
+        "contract": {
+          "precision": 0.6976744186046512,
+          "recall": 0.9375,
+          "f1": 0.8
+        }
+      }
+    },
+    "macro_clause": {
+      "precision": 0.25517054469098477,
+      "recall": 0.6919929869310917,
+      "f1": 0.348208632904197
+    },
+    "macro_contract": {
+      "precision": 0.5470390976001219,
+      "recall": 0.888722947744687,
+      "f1": 0.6499668232218115
+    }
+  },
+  "decision_tree_no_headings": {
+    "per_category": {
+      "Governing Law": {
+        "clause": {
+          "precision": 0.6526315789473685,
+          "recall": 0.8985507246376812,
+          "f1": 0.7560975609756098
+        },
+        "contract": {
+          "precision": 1.0,
+          "recall": 0.9384615384615385,
+          "f1": 0.9682539682539683
+        }
+      },
+      "Anti-Assignment": {
+        "clause": {
+          "precision": 0.38181818181818183,
+          "recall": 0.7777777777777778,
+          "f1": 0.5121951219512195
+        },
+        "contract": {
+          "precision": 0.8870967741935484,
+          "recall": 0.9821428571428571,
+          "f1": 0.9322033898305084
+        }
+      },
+      "Cap On Liability": {
+        "clause": {
+          "precision": 0.4027777777777778,
+          "recall": 0.6304347826086957,
+          "f1": 0.4915254237288136
+        },
+        "contract": {
+          "precision": 0.7962962962962963,
+          "recall": 0.9347826086956522,
+          "f1": 0.86
+        }
+      },
+      "Uncapped Liability": {
+        "clause": {
+          "precision": 0.12844036697247707,
+          "recall": 0.7368421052631579,
+          "f1": 0.21875
+        },
+        "contract": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5
+        }
+      },
+      "Termination For Convenience": {
+        "clause": {
+          "precision": 0.16470588235294117,
+          "recall": 0.8235294117647058,
+          "f1": 0.27450980392156865
+        },
+        "contract": {
+          "precision": 0.3968253968253968,
+          "recall": 0.9259259259259259,
+          "f1": 0.5555555555555556
+        }
+      },
+      "Renewal Term": {
+        "clause": {
+          "precision": 0.08267716535433071,
+          "recall": 0.6774193548387096,
+          "f1": 0.14736842105263157
+        },
+        "contract": {
+          "precision": 0.36666666666666664,
+          "recall": 0.8461538461538461,
+          "f1": 0.5116279069767442
+        }
+      },
+      "Notice Period To Terminate Renewal": {
+        "clause": {
+          "precision": 0.09876543209876543,
+          "recall": 0.47058823529411764,
+          "f1": 0.16326530612244897
+        },
+        "contract": {
+          "precision": 0.25,
+          "recall": 0.75,
+          "f1": 0.375
+        }
+      },
+      "Non-Compete": {
+        "clause": {
+          "precision": 0.08530805687203792,
+          "recall": 0.6206896551724138,
+          "f1": 0.15
+        },
+        "contract": {
+          "precision": 0.3269230769230769,
+          "recall": 0.9444444444444444,
+          "f1": 0.4857142857142857
+        }
+      },
+      "Exclusivity": {
+        "clause": {
+          "precision": 0.2684563758389262,
+          "recall": 0.625,
+          "f1": 0.3755868544600939
+        },
+        "contract": {
+          "precision": 0.5106382978723404,
+          "recall": 0.8888888888888888,
+          "f1": 0.6486486486486487
+        }
+      },
+      "Audit Rights": {
+        "clause": {
+          "precision": 0.3181818181818182,
+          "recall": 0.8596491228070176,
+          "f1": 0.46445497630331756
+        },
+        "contract": {
+          "precision": 0.7045454545454546,
+          "recall": 0.96875,
+          "f1": 0.8157894736842105
+        }
+      }
+    },
+    "macro_clause": {
+      "precision": 0.2583762636214625,
+      "recall": 0.7120481170164277,
+      "f1": 0.35537534685157035
+    },
+    "macro_contract": {
+      "precision": 0.5572325296656112,
+      "recall": 0.9179550109713153,
+      "f1": 0.665279322866392
+    }
+  },
+  "mlp_with_headings": {
+    "per_category": {
+      "Governing Law": {
+        "clause": {
+          "precision": 0.9552238805970149,
+          "recall": 0.927536231884058,
+          "f1": 0.9411764705882353
+        },
+        "contract": {
+          "precision": 1.0,
+          "recall": 0.9230769230769231,
+          "f1": 0.96
+        }
+      },
+      "Anti-Assignment": {
+        "clause": {
+          "precision": 0.863013698630137,
+          "recall": 0.7777777777777778,
+          "f1": 0.8181818181818182
+        },
+        "contract": {
+          "precision": 0.9811320754716981,
+          "recall": 0.9285714285714286,
+          "f1": 0.9541284403669725
+        }
+      },
+      "Cap On Liability": {
+        "clause": {
+          "precision": 0.8611111111111112,
+          "recall": 0.6739130434782609,
+          "f1": 0.7560975609756098
+        },
+        "contract": {
+          "precision": 0.975,
+          "recall": 0.8478260869565217,
+          "f1": 0.9069767441860465
+        }
+      },
+      "Uncapped Liability": {
+        "clause": {
+          "precision": 0.5714285714285714,
+          "recall": 0.631578947368421,
+          "f1": 0.6
+        },
+        "contract": {
+          "precision": 0.6470588235294118,
+          "recall": 0.6875,
+          "f1": 0.6666666666666666
+        }
+      },
+      "Termination For Convenience": {
+        "clause": {
+          "precision": 0.72,
+          "recall": 0.5294117647058824,
+          "f1": 0.6101694915254238
+        },
+        "contract": {
+          "precision": 0.8,
+          "recall": 0.5925925925925926,
+          "f1": 0.6808510638297872
+        }
+      },
+      "Renewal Term": {
+        "clause": {
+          "precision": 0.7428571428571429,
+          "recall": 0.8387096774193549,
+          "f1": 0.7878787878787878
+        },
+        "contract": {
+          "precision": 0.8846153846153846,
+          "recall": 0.8846153846153846,
+          "f1": 0.8846153846153846
+        }
+      },
+      "Notice Period To Terminate Renewal": {
+        "clause": {
+          "precision": 0.65,
+          "recall": 0.7647058823529411,
+          "f1": 0.7027027027027027
+        },
+        "contract": {
+          "precision": 0.7647058823529411,
+          "recall": 0.8125,
+          "f1": 0.7878787878787878
+        }
+      },
+      "Non-Compete": {
+        "clause": {
+          "precision": 0.6521739130434783,
+          "recall": 0.5172413793103449,
+          "f1": 0.5769230769230769
+        },
+        "contract": {
+          "precision": 0.7647058823529411,
+          "recall": 0.7222222222222222,
+          "f1": 0.7428571428571429
+        }
+      },
+      "Exclusivity": {
+        "clause": {
+          "precision": 0.6046511627906976,
+          "recall": 0.40625,
+          "f1": 0.48598130841121495
+        },
+        "contract": {
+          "precision": 0.7391304347826086,
+          "recall": 0.6296296296296297,
+          "f1": 0.68
+        }
+      },
+      "Audit Rights": {
+        "clause": {
+          "precision": 0.8148148148148148,
+          "recall": 0.7719298245614035,
+          "f1": 0.7927927927927928
+        },
+        "contract": {
+          "precision": 0.9354838709677419,
+          "recall": 0.90625,
+          "f1": 0.9206349206349206
+        }
+      }
+    },
+    "macro_clause": {
+      "precision": 0.7435274295272969,
+      "recall": 0.6839054528858444,
+      "f1": 0.7071904009979662
+    },
+    "macro_contract": {
+      "precision": 0.8491832354072727,
+      "recall": 0.7934784267664703,
+      "f1": 0.8184609151035709
+    }
+  },
+  "mlp_with_headings_ledgar": {
+    "per_category": {
+      "Governing Law": {
+        "clause": {
+          "precision": 0.927536231884058,
+          "recall": 0.927536231884058,
+          "f1": 0.927536231884058
+        },
+        "contract": {
+          "precision": 1.0,
+          "recall": 0.9384615384615385,
+          "f1": 0.9682539682539683
+        }
+      },
+      "Anti-Assignment": {
+        "clause": {
+          "precision": 0.6595744680851063,
+          "recall": 0.7654320987654321,
+          "f1": 0.7085714285714285
+        },
+        "contract": {
+          "precision": 0.9811320754716981,
+          "recall": 0.9285714285714286,
+          "f1": 0.9541284403669725
+        }
+      },
+      "Cap On Liability": {
+        "clause": {
+          "precision": 0.8611111111111112,
+          "recall": 0.6739130434782609,
+          "f1": 0.7560975609756098
+        },
+        "contract": {
+          "precision": 0.975,
+          "recall": 0.8478260869565217,
+          "f1": 0.9069767441860465
+        }
+      },
+      "Uncapped Liability": {
+        "clause": {
+          "precision": 0.5714285714285714,
+          "recall": 0.631578947368421,
+          "f1": 0.6
+        },
+        "contract": {
+          "precision": 0.6470588235294118,
+          "recall": 0.6875,
+          "f1": 0.6666666666666666
+        }
+      },
+      "Termination For Convenience": {
+        "clause": {
+          "precision": 0.72,
+          "recall": 0.5294117647058824,
+          "f1": 0.6101694915254238
+        },
+        "contract": {
+          "precision": 0.8,
+          "recall": 0.5925925925925926,
+          "f1": 0.6808510638297872
+        }
+      },
+      "Renewal Term": {
+        "clause": {
+          "precision": 0.7428571428571429,
+          "recall": 0.8387096774193549,
+          "f1": 0.7878787878787878
+        },
+        "contract": {
+          "precision": 0.8846153846153846,
+          "recall": 0.8846153846153846,
+          "f1": 0.8846153846153846
+        }
+      },
+      "Notice Period To Terminate Renewal": {
+        "clause": {
+          "precision": 0.65,
+          "recall": 0.7647058823529411,
+          "f1": 0.7027027027027027
+        },
+        "contract": {
+          "precision": 0.7647058823529411,
+          "recall": 0.8125,
+          "f1": 0.7878787878787878
+        }
+      },
+      "Non-Compete": {
+        "clause": {
+          "precision": 0.6521739130434783,
+          "recall": 0.5172413793103449,
+          "f1": 0.5769230769230769
+        },
+        "contract": {
+          "precision": 0.7647058823529411,
+          "recall": 0.7222222222222222,
+          "f1": 0.7428571428571429
+        }
+      },
+      "Exclusivity": {
+        "clause": {
+          "precision": 0.6046511627906976,
+          "recall": 0.40625,
+          "f1": 0.48598130841121495
+        },
+        "contract": {
+          "precision": 0.7391304347826086,
+          "recall": 0.6296296296296297,
+          "f1": 0.68
+        }
+      },
+      "Audit Rights": {
+        "clause": {
+          "precision": 0.8148148148148148,
+          "recall": 0.7719298245614035,
+          "f1": 0.7927927927927928
+        },
+        "contract": {
+          "precision": 0.9354838709677419,
+          "recall": 0.90625,
+          "f1": 0.9206349206349206
+        }
+      }
+    },
+    "macro_clause": {
+      "precision": 0.7204147416014981,
+      "recall": 0.6826708849846098,
+      "f1": 0.6948653381665094
+    },
+    "macro_contract": {
+      "precision": 0.8491832354072727,
+      "recall": 0.7950168883049319,
+      "f1": 0.8192863119289676
+    }
+  },
+  "mlp_no_headings": {
+    "per_category": {
+      "Governing Law": {
+        "clause": {
+          "precision": 0.9411764705882353,
+          "recall": 0.927536231884058,
+          "f1": 0.9343065693430657
+        },
+        "contract": {
+          "precision": 1.0,
+          "recall": 0.9230769230769231,
+          "f1": 0.96
+        }
+      },
+      "Anti-Assignment": {
+        "clause": {
+          "precision": 0.8533333333333334,
+          "recall": 0.7901234567901234,
+          "f1": 0.8205128205128205
+        },
+        "contract": {
+          "precision": 0.9811320754716981,
+          "recall": 0.9285714285714286,
+          "f1": 0.9541284403669725
+        }
+      },
+      "Cap On Liability": {
+        "clause": {
+          "precision": 0.8955223880597015,
+          "recall": 0.6521739130434783,
+          "f1": 0.7547169811320755
+        },
+        "contract": {
+          "precision": 1.0,
+          "recall": 0.8478260869565217,
+          "f1": 0.9176470588235294
+        }
+      },
+      "Uncapped Liability": {
+        "clause": {
+          "precision": 0.631578947368421,
+          "recall": 0.631578947368421,
+          "f1": 0.631578947368421
+        },
+        "contract": {
+          "precision": 0.6875,
+          "recall": 0.6875,
+          "f1": 0.6875
+        }
+      },
+      "Termination For Convenience": {
+        "clause": {
+          "precision": 0.6333333333333333,
+          "recall": 0.5588235294117647,
+          "f1": 0.59375
+        },
+        "contract": {
+          "precision": 0.7391304347826086,
+          "recall": 0.6296296296296297,
+          "f1": 0.68
+        }
+      },
+      "Renewal Term": {
+        "clause": {
+          "precision": 0.8125,
+          "recall": 0.8387096774193549,
+          "f1": 0.8253968253968254
+        },
+        "contract": {
+          "precision": 0.8846153846153846,
+          "recall": 0.8846153846153846,
+          "f1": 0.8846153846153846
+        }
+      },
+      "Notice Period To Terminate Renewal": {
+        "clause": {
+          "precision": 0.6190476190476191,
+          "recall": 0.7647058823529411,
+          "f1": 0.6842105263157895
+        },
+        "contract": {
+          "precision": 0.7222222222222222,
+          "recall": 0.8125,
+          "f1": 0.7647058823529411
+        }
+      },
+      "Non-Compete": {
+        "clause": {
+          "precision": 0.6521739130434783,
+          "recall": 0.5172413793103449,
+          "f1": 0.5769230769230769
+        },
+        "contract": {
+          "precision": 0.7647058823529411,
+          "recall": 0.7222222222222222,
+          "f1": 0.7428571428571429
+        }
+      },
+      "Exclusivity": {
+        "clause": {
+          "precision": 0.47058823529411764,
+          "recall": 0.5,
+          "f1": 0.48484848484848486
+        },
+        "contract": {
+          "precision": 0.6666666666666666,
+          "recall": 0.8888888888888888,
+          "f1": 0.7619047619047619
+        }
+      },
+      "Audit Rights": {
+        "clause": {
+          "precision": 0.8269230769230769,
+          "recall": 0.7543859649122807,
+          "f1": 0.7889908256880734
+        },
+        "contract": {
+          "precision": 0.9666666666666667,
+          "recall": 0.90625,
+          "f1": 0.9354838709677419
+        }
+      }
+    },
+    "macro_clause": {
+      "precision": 0.7336177316991316,
+      "recall": 0.6935278982492766,
+      "f1": 0.7095235057528633
+    },
+    "macro_contract": {
+      "precision": 0.8412639332778188,
+      "recall": 0.8231080563961,
+      "f1": 0.8288842541888475
+    }
+  },
+  "dt_best_config": {
+    "max_depth": 8,
+    "min_samples_leaf": 10,
+    "class_weight": "balanced",
+    "min_df": 3,
+    "max_features": 10000,
+    "ngram_range": [
+      1,
+      2
+    ]
+  },
+  "mlp_best_config": {
+    "hidden_layer_sizes": [
+      32
+    ],
+    "alpha": 0.01,
+    "pos_neg_ratio": 0.1,
+    "max_iter": 15,
+    "min_df": 3,
+    "max_features": 10000,
+    "ngram_range": [
+      1,
+      2
+    ]
+  },
+  "rare_grouped_cv": {
+    "Uncapped Liability": {
+      "baseline": {
+        "fold_f1s": [
+          0.1176,
+          0.0,
+          0.0909,
+          0.0,
+          0.0
+        ],
+        "mean_f1": 0.0417,
+        "std_f1": 0.0579
+      },
+      "decision_tree": {
+        "fold_f1s": [
+          0.1905,
+          0.2548,
+          0.1647,
+          0.1891,
+          0.1491
+        ],
+        "mean_f1": 0.1896,
+        "std_f1": 0.0403
+      },
+      "mlp": {
+        "fold_f1s": [
+          0.5352,
+          0.6129,
+          0.3667,
+          0.5965,
+          0.625
+        ],
+        "mean_f1": 0.5473,
+        "std_f1": 0.1067
+      },
+      "mlp_vs_dt_diff": 0.3577,
+      "mlp_vs_dt_within_noise": false,
+      "dt_vs_base_diff": 0.1479,
+      "dt_vs_base_within_noise": false
+    },
+    "Notice Period To Terminate Renewal": {
+      "baseline": {
+        "fold_f1s": [
+          0.0769,
+          0.25,
+          0.0833,
+          0.1818,
+          0.1053
+        ],
+        "mean_f1": 0.1395,
+        "std_f1": 0.0746
+      },
+      "decision_tree": {
+        "fold_f1s": [
+          0.1339,
+          0.2917,
+          0.2278,
+          0.2018,
+          0.0783
+        ],
+        "mean_f1": 0.1867,
+        "std_f1": 0.0829
+      },
+      "mlp": {
+        "fold_f1s": [
+          0.6531,
+          0.8,
+          0.65,
+          0.7317,
+          0.6667
+        ],
+        "mean_f1": 0.7003,
+        "std_f1": 0.0648
+      },
+      "mlp_vs_dt_diff": 0.5136,
+      "mlp_vs_dt_within_noise": false,
+      "dt_vs_base_diff": 0.0472,
+      "dt_vs_base_within_noise": true
+    }
+  }
+}

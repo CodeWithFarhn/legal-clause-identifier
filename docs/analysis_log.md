@@ -34,3 +34,26 @@
 - **Contract overlap:** 0 contracts shared across splits in both `split.json` and `clauses.csv`; SHA256 verified.
 - **LEDGAR near-duplicates vs CUAD val+test (15,031 clauses):** 0 exact and 0 near-duplicates (5-gram Jaccard >= 0.80) across the 4,494 clean-mapping LEDGAR train rows (`Governing Laws`: 3,167; `Assignments`: 1,327).
 - **Heading leakage (train+val only, 47,916 clauses; test excluded):** 4.4% (`Non-Compete`) to 43.0% (`Notice Period To Terminate Renewal`) of positive clauses have headings containing label keywords (`Governing Law`: 37.6%, `Renewal Term`: 38.9%, `Uncapped Liability`: 32.4%). Both `text` and `text_no_heading` are saved in `clauses.csv` so Phase 2 models can be reported with and without headings.
+
+## 2026-12-07 — Phase 2 (Item 0): Pre-Modelling Diagnostics (Train+Val Only)
+
+- **Segmentation coverage (train+val only, 3,253 annotated spans):**
+  - **96.0%** (3,124/3,253) fully covered by a single labelled clause (range: 90.9% `Non-Compete` to 99.0% `Governing Law`); **3.9%** (128) split across >=2 adjacent clauses; **0.03%** (1 `Anti-Assignment` span) uncovered.
+  - Overlap decision rule (`shared/segmenter.py:assign_multilabels`): a clause receives label `1` for category `c` if an annotated span overlaps it by `>= 10` characters OR `overlap / span_len >= 0.50`.
+- **Boilerplate overlap (val positives with exact/near duplicate in train, 5-word shingle Jaccard >= 0.80; report only, nothing removed):**
+  - `Anti-Assignment`: 3.7% (1 exact, 2 near / 81); `Termination For Convenience`: 2.9% (0 exact, 1 near / 34); `Governing Law`: 1.4% (0 exact, 1 near / 69); all other 7 categories: 0.0%.
+- **Audit note:** The Phase 1 LEDGAR near-duplicate check read CUAD `val` and `test` clause text to build the 5-gram dedup index (counts only reported; no test text inspected or used for tuning).
+
+## 2026-12-07 — Phase 2 (Items 1–7): EDA, Classifiers, Rare-Class Grouped CV & Freeze (Validation Only)
+
+- **EDA (`notebooks/01_eda.ipynb`, train+val only):** Executed and saved with outputs covering class imbalance (94.5% all-zero), clause word-length distributions, top train TF-IDF terms per category, 10x10 multi-label co-occurrence, and contract-type balance across train vs val.
+- **Validation macro results (never touched test split; accuracy never reported):**
+  - **Baseline (CUAD description regexes):** clause macro-F1 `0.3878` (with headings) / `0.3758` (no headings); contract macro-F1 `0.5743` / `0.5596`.
+  - **Decision Tree (`max_depth=8`, `min_samples_leaf=10`, `class_weight="balanced"`, TF-IDF 10k 1-2g):** clause macro-F1 `0.3597` (with headings) / `0.3554` (no headings); contract macro-F1 `0.6540` / `0.6653`. Adding clean-mapping LEDGAR (`Governing Laws`, `Assignments`) dropped macro-F1 to `0.3482` (`Governing Law` +0.128, `Anti-Assignment` -0.243 due to label-scope mismatch) -> rejected.
+  - **MLP (`hidden=(32,)`, `alpha=0.01`, `oversample=0.10`, `max_iter=15`, TF-IDF 10k 1-2g):** clause macro-F1 `0.7072` (with headings) / `0.7095` (no headings); contract macro-F1 `0.8185` / `0.8289`. Adding clean-mapping LEDGAR dropped macro-F1 to `0.6949` (`Anti-Assignment` -0.110) -> rejected.
+- **5-fold contract-grouped CV on train+val (rare categories, fixed 0.50 threshold):**
+  - `Uncapped Liability`: Baseline `0.042 ± 0.058`, DT `0.190 ± 0.040`, MLP `0.547 ± 0.107` (MLP vs DT `+0.358`, outside noise; DT vs Baseline `+0.148`, outside noise).
+  - `Notice Period To Terminate Renewal`: Baseline `0.140 ± 0.075`, DT `0.187 ± 0.083`, MLP `0.700 ± 0.065` (MLP vs DT `+0.514`, outside noise; DT vs Baseline `+0.047`, **within noise**).
+- **Frozen artifacts (`models/frozen/`):** Saved `decision_tree_{with,no}_headings.pkl`, `mlp_{with,no}_headings.pkl`, `vocab_{dt,mlp}_{with,no}_headings.json`, `thresholds.json`, `tree_rules_{with,no}_headings.txt`, `phase2_summary.json`, and `manifest.json`.
+  - `manifest.json` SHA256: `4347c0d6b044a496f0bd3e7d7afe8edb1e43a67e91af5fb8eaf18bc180510599`.
+  - Test split remains strictly untouched (`evaluate_test.py` not run).

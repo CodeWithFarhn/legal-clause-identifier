@@ -1,0 +1,15 @@
+iteration,model_family,heading_mode,ledgar,what_changed,val_macro_p,val_macro_r,val_macro_f1,val_contract_macro_p,val_contract_macro_r,val_contract_macro_f1,decision
+B0,baseline,with_headings,no,CUAD description regexes,0.5779,0.3806,0.3878,0.8830,0.5146,0.5743,baseline
+B0_nohead,baseline,no_headings,no,CUAD description regexes (no headings),0.5712,0.3687,0.3758,0.8838,0.4993,0.5596,baseline
+DT1,decision_tree,with_headings,no,"initial: depth=5, leaf=10, tfidf 10k 1-2g",0.2528,0.7150,0.3389,0.5513,0.8968,0.6483,keep (initial)
+DT2,decision_tree,with_headings,no,max_depth 5 -> 8,0.2720,0.6852,0.3597,0.5591,0.8844,0.6540,keep (+0.0207)
+DT3,decision_tree,with_headings,no,min_samples_leaf 10 -> 5,0.2756,0.6626,0.3596,0.5612,0.8751,0.6547,reject (-0.0000 < 0.01)
+DT4,decision_tree,with_headings,no,vocab 10k/min_df=3 -> 15k/min_df=2,0.2784,0.6746,0.3608,0.5702,0.8931,0.6645,reject (+0.0012 < 0.01)
+DT5,decision_tree,with_headings,yes_clean_map,add LEDGAR Governing Laws + Assignments (train only),0.2552,0.6920,0.3482,0.5470,0.8887,0.6500,reject (-0.0115 < 0.01; CUAD-only kept)
+DT_nohead,decision_tree,no_headings,no,best DT config on text_no_heading,0.2584,0.7120,0.3554,0.5572,0.9180,0.6653,freeze_no_headings
+MLP1,mlp,with_headings,no,"initial: hidden=(32,), alpha=1e-3, oversample=0.10",0.6874,0.6354,0.6560,0.8250,0.7709,0.7932,keep (initial)
+MLP2,mlp,with_headings,no,alpha 1e-3 -> 1e-2,0.7435,0.6839,0.7072,0.8492,0.7935,0.8185,keep (+0.0512)
+MLP3,mlp,with_headings,no,"hidden (32,) -> (64,)",0.7329,0.6900,0.7074,0.8498,0.8157,0.8309,reject (+0.0002 < 0.01)
+MLP4,mlp,with_headings,no,oversample pos_neg_ratio 0.10 -> 0.25,0.7130,0.7307,0.7113,0.8269,0.8527,0.8330,reject (+0.0041 < 0.01)
+MLP5,mlp,with_headings,yes_clean_map,add LEDGAR Governing Laws + Assignments (train only),0.7204,0.6827,0.6949,0.8492,0.7950,0.8193,reject (-0.0123 < 0.01; CUAD-only kept)
+MLP_nohead,mlp,no_headings,no,best MLP config on text_no_heading,0.7336,0.6935,0.7095,0.8413,0.8231,0.8289,freeze_no_headings
