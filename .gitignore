@@ -1,0 +1,22 @@
+# Python caches and notebooks
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Raw and regenerated datasets (reproducible via shared/download_data.py and shared/segmenter.py)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Large frozen model binaries and vocab JSONs (regenerated via run_phase2.py and tune_tree.py)
+models/frozen/*.pkl
+models/frozen/vocab_*.json
+
+# Exploratory / one-off scripts
+scratch/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

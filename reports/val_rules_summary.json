@@ -1,0 +1,208 @@
+{
+  "split": "val",
+  "contracts": 76,
+  "mlp_no_headings_vs_gold": {
+    "per_rule": {
+      "R1": {
+        "flag_name": "termination_without_notice",
+        "gold_fired": 4,
+        "pred_fired": 4,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5
+      },
+      "R2": {
+        "flag_name": "missing_governing_law",
+        "gold_fired": 11,
+        "pred_fired": 16,
+        "precision": 0.6875,
+        "recall": 1.0,
+        "f1": 0.8148
+      },
+      "R3": {
+        "flag_name": "uncapped_liability_risk",
+        "gold_fired": 0,
+        "pred_fired": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "R4": {
+        "flag_name": "auto_renewal_without_opt_out",
+        "gold_fired": 5,
+        "pred_fired": 3,
+        "precision": 0.6667,
+        "recall": 0.4,
+        "f1": 0.5
+      },
+      "R5": {
+        "flag_name": "non_compete_present",
+        "gold_fired": 18,
+        "pred_fired": 17,
+        "precision": 0.7647,
+        "recall": 0.7222,
+        "f1": 0.7429
+      },
+      "R6": {
+        "flag_name": "anti_assignment_present",
+        "gold_fired": 56,
+        "pred_fired": 53,
+        "precision": 0.9811,
+        "recall": 0.9286,
+        "f1": 0.9541
+      },
+      "R7": {
+        "flag_name": "exclusivity_present",
+        "gold_fired": 27,
+        "pred_fired": 36,
+        "precision": 0.6667,
+        "recall": 0.8889,
+        "f1": 0.7619
+      },
+      "R8": {
+        "flag_name": "audit_rights_present",
+        "gold_fired": 32,
+        "pred_fired": 30,
+        "precision": 0.9667,
+        "recall": 0.9062,
+        "f1": 0.9355
+      },
+      "R9": {
+        "flag_name": "short_termination_notice",
+        "gold_fired": 5,
+        "pred_fired": 2,
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714
+      },
+      "R10": {
+        "flag_name": "combined_commercial_restriction",
+        "gold_fired": 9,
+        "pred_fired": 11,
+        "precision": 0.6364,
+        "recall": 0.7778,
+        "f1": 0.7
+      }
+    },
+    "macro": {
+      "precision": 0.7633,
+      "recall": 0.7249,
+      "f1": 0.7201
+    }
+  },
+  "dt_no_headings_vs_gold": {
+    "per_rule": {
+      "R1": {
+        "flag_name": "termination_without_notice",
+        "gold_fired": 4,
+        "pred_fired": 4,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5
+      },
+      "R2": {
+        "flag_name": "missing_governing_law",
+        "gold_fired": 11,
+        "pred_fired": 18,
+        "precision": 0.6111,
+        "recall": 1.0,
+        "f1": 0.7586
+      },
+      "R3": {
+        "flag_name": "uncapped_liability_risk",
+        "gold_fired": 0,
+        "pred_fired": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "R4": {
+        "flag_name": "auto_renewal_without_opt_out",
+        "gold_fired": 5,
+        "pred_fired": 7,
+        "precision": 0.2857,
+        "recall": 0.4,
+        "f1": 0.3333
+      },
+      "R5": {
+        "flag_name": "non_compete_present",
+        "gold_fired": 18,
+        "pred_fired": 23,
+        "precision": 0.3913,
+        "recall": 0.5,
+        "f1": 0.439
+      },
+      "R6": {
+        "flag_name": "anti_assignment_present",
+        "gold_fired": 56,
+        "pred_fired": 50,
+        "precision": 0.98,
+        "recall": 0.875,
+        "f1": 0.9245
+      },
+      "R7": {
+        "flag_name": "exclusivity_present",
+        "gold_fired": 27,
+        "pred_fired": 19,
+        "precision": 0.6842,
+        "recall": 0.4815,
+        "f1": 0.5652
+      },
+      "R8": {
+        "flag_name": "audit_rights_present",
+        "gold_fired": 32,
+        "pred_fired": 28,
+        "precision": 0.8571,
+        "recall": 0.75,
+        "f1": 0.8
+      },
+      "R9": {
+        "flag_name": "short_termination_notice",
+        "gold_fired": 5,
+        "pred_fired": 6,
+        "precision": 0.5,
+        "recall": 0.6,
+        "f1": 0.5455
+      },
+      "R10": {
+        "flag_name": "combined_commercial_restriction",
+        "gold_fired": 9,
+        "pred_fired": 11,
+        "precision": 0.3636,
+        "recall": 0.4444,
+        "f1": 0.4
+      }
+    },
+    "macro": {
+      "precision": 0.5173,
+      "recall": 0.5551,
+      "f1": 0.5266
+    }
+  },
+  "prolog_gold": {
+    "swipl_available": true,
+    "swipl_path": "C:\\Program Files\\swipl\\bin\\swipl.EXE",
+    "contracts_checked": 76,
+    "agreed": 76,
+    "agreement_pct": 100.0,
+    "mismatches": []
+  },
+  "prolog_mlp": {
+    "swipl_available": true,
+    "swipl_path": "C:\\Program Files\\swipl\\bin\\swipl.EXE",
+    "contracts_checked": 76,
+    "agreed": 76,
+    "agreement_pct": 100.0,
+    "mismatches": []
+  },
+  "explainability": {
+    "total_flags": 172,
+    "complete_flags": 172,
+    "complete_pct": 100.0
+  },
+  "sample_traces": [
+    "[R10] Flag: combined_commercial_restriction (Both Non-Compete and Exclusivity flags fired - elevated commercial restriction review)\n  Contract: CytodynInc_20200109_10-Q_EX-10.5_11941634_EX-10.5_License Agreement | Forward-chain pass: 1 | Clause(s): 2.6, #93, ARTICLE 2, ARTICLE 5, ARTICLE 11\n  Facts used: flag:non_compete_present; flag:exclusivity_present\n  Supporting text: \"2.6 Competitive Products. Except as expressly required under this Agreement, Vyera hereby covenants not to Develop, Manufacture, Commercialize or otherwise exploit a Competitive Product in the Territory during the Royalty Term, including by...\" | \"Source: CYTODYN INC., 10-Q, 1/9/2020 1.90 \"Regulatory Exclusivity\" means, with respect to any Licensed Product in the Territory, any additional market protection, other than patent protection, granted by a Regulatory Authority in the Territ...\"\n  Notice: Informational flag only \u2014 not legal advice.",
+    "[R1] Flag: termination_without_notice (Termination for convenience present without an extracted notice period - review recommended)\n  Contract: ATHENSBANCSHARESCORP_11_02_2009-EX-1.2-AGENCY AGREEMENT , 2009 | Forward-chain pass: 1 | Clause(s): (b)\n  Facts used: has_clause:Termination For Convenience; NOT(has_fact:termination_notice_period)\n  Supporting text: \"(b) In the event the Company fails to sell the required minimum number of the Shares by the date when such sales must be completed, in accordance with the provisions of the Plan or as required by the Conversion Regulations, and applicable l...\"\n  Notice: Informational flag only \u2014 not legal advice.",
+    "[R4] Flag: auto_renewal_without_opt_out (Renewal term present without a visible opt-out notice period)\n  Contract: NETZEEINC_11_14_2002-EX-10.3-MAINTENANCE AGREEMENT | Forward-chain pass: 1 | Clause(s): #3\n  Facts used: has_clause:Renewal Term; NOT(has_clause:Notice Period To Terminate Renewal); NOT(has_fact:renewal_notice_period)\n  Supporting text: \"The maintenance is for a period of one (1) year commencing upon expiration of the initial one (1) year term of the License/Services Schedule. Following the completion of such maintenance term, Bankers Bank may, at its option, renew maintena...\"\n  Notice: Informational flag only \u2014 not legal advice."
+  ]
+}

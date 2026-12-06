@@ -1,27 +1,27 @@
 {
   "decision_tree_with_headings": {
-    "Governing Law": 0.95,
-    "Anti-Assignment": 0.95,
-    "Cap On Liability": 0.95,
-    "Uncapped Liability": 0.75,
-    "Termination For Convenience": 0.95,
-    "Renewal Term": 0.05,
-    "Notice Period To Terminate Renewal": 0.95,
-    "Non-Compete": 0.9249999999999999,
-    "Exclusivity": 0.9,
-    "Audit Rights": 0.9
+    "Governing Law": 0.59,
+    "Anti-Assignment": 0.27,
+    "Cap On Liability": 0.43,
+    "Uncapped Liability": 0.38,
+    "Termination For Convenience": 0.27,
+    "Renewal Term": 0.32,
+    "Notice Period To Terminate Renewal": 0.22,
+    "Non-Compete": 0.2,
+    "Exclusivity": 0.27,
+    "Audit Rights": 0.51
   },
   "decision_tree_no_headings": {
-    "Governing Law": 0.95,
-    "Anti-Assignment": 0.9249999999999999,
-    "Cap On Liability": 0.95,
-    "Uncapped Liability": 0.75,
-    "Termination For Convenience": 0.05,
-    "Renewal Term": 0.95,
-    "Notice Period To Terminate Renewal": 0.95,
-    "Non-Compete": 0.9249999999999999,
-    "Exclusivity": 0.95,
-    "Audit Rights": 0.9
+    "Governing Law": 0.59,
+    "Anti-Assignment": 0.54,
+    "Cap On Liability": 0.43,
+    "Uncapped Liability": 0.48,
+    "Termination For Convenience": 0.32,
+    "Renewal Term": 0.21,
+    "Notice Period To Terminate Renewal": 0.34,
+    "Non-Compete": 0.21,
+    "Exclusivity": 0.27,
+    "Audit Rights": 0.51
   },
   "mlp_with_headings": {
     "Governing Law": 0.575,

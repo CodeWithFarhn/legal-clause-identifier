@@ -57,3 +57,26 @@
 - **Frozen artifacts (`models/frozen/`):** Saved `decision_tree_{with,no}_headings.pkl`, `mlp_{with,no}_headings.pkl`, `vocab_{dt,mlp}_{with,no}_headings.json`, `thresholds.json`, `tree_rules_{with,no}_headings.txt`, `phase2_summary.json`, and `manifest.json`.
   - `manifest.json` SHA256: `4347c0d6b044a496f0bd3e7d7afe8edb1e43a67e91af5fb8eaf18bc180510599`.
   - Test split remains strictly untouched (`evaluate_test.py` not run).
+
+## 2026-12-07 — Step A (Decision Tree Re-Tuning), Phase 3 (Rule Engine & Prolog) & Final Locked Test Evaluation
+
+### Step A — Decision Tree Quick Iterations (Validation Only; MLP Untouched)
+- **Threshold objective:** Clause-level F1 on validation (grid `0.05..0.95` step `0.01`).
+- `DT_A1` (binary presence, vocab=1500/min_df=5, depth=8, leaf=20, balanced): val clause macro-F1 `0.3798` (+0.0245 -> keep).
+- `DT_A2` (vocab=600/min_df=10, depth=8, leaf=25, balanced): `0.3420` (-0.0379 -> reject).
+- `DT_A3` (binary presence, vocab=2000/min_df=5, depth=10, leaf=15, unweighted): val clause macro-F1 **`0.5758`** (+0.1960 -> keep; `0.5896` with headings; contract macro-F1 `0.7165`).
+- Re-froze DT artifacts in `models/frozen/` (MLP untouched); new `manifest.json` SHA256: `857915b3299f67c7e5afb01a5f20f1b3952b45a5858e284fc1ee49f1ae01a6dc`.
+
+### Phase 3 — Fact Extraction, Rules (`R1`–`R10`), Prolog & Explainability
+- Implemented `ai_lab/facts.py`, `ai_lab/rules.py` (10 rules `R1`–`R10`, with `R10` demonstrating multi-step forward chaining over derived flags `R5` + `R7`), `ai_lab/engine.py`, `ai_lab/rules.pl`, `ai_lab/check_prolog.py`, and `ai_lab/explain.py`.
+- **Validation (76 contracts):** Rule propagation vs gold macro-F1 = `0.7201` (MLP `no_headings`) vs `0.5266` (DT `no_headings`); SWI-Prolog agreement = **100.0% (76/76)** on both gold and MLP; explanation completeness = **100.0% (172/172 flags)**.
+
+### One-Time Locked Test Evaluation (`ai_lab/evaluate_test.py` -> `reports/test_access_log.csv`)
+- **Test set (77 contracts / 7,643 clauses):**
+  - Baseline (`with` / `no_headings`): clause macro-F1 `0.3442` / `0.3216`; contract macro-F1 `0.5585` / `0.5282`.
+  - Decision Tree `DT_A3` (`with` / `no_headings`): clause macro-F1 `0.5349` / `0.5501`; contract macro-F1 `0.7171` / `0.7224`.
+  - MLP (`with` / `no_headings`, primary): clause macro-F1 **`0.6718`** / **`0.6637`**; contract macro-F1 **`0.8035`** / **`0.7978`**.
+- **Test rule propagation vs gold:** MLP (`no_headings`) macro-F1 = **`0.6685`**; DT (`no_headings`) macro-F1 = **`0.6001`**.
+- **Test SWI-Prolog agreement:** **100.0% (77/77)** on both gold and MLP.
+- **Test explanation completeness:** **100.0% (145/145 flags)**.
+- Created unfilled `reports/manual_check_template.csv` (26 flags across 10 test contracts) for human verification.

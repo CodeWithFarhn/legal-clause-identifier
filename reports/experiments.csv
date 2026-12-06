@@ -13,3 +13,6 @@ MLP3,mlp,with_headings,no,"hidden (32,) -> (64,)",0.7329,0.6900,0.7074,0.8498,0.
 MLP4,mlp,with_headings,no,oversample pos_neg_ratio 0.10 -> 0.25,0.7130,0.7307,0.7113,0.8269,0.8527,0.8330,reject (+0.0041 < 0.01)
 MLP5,mlp,with_headings,yes_clean_map,add LEDGAR Governing Laws + Assignments (train only),0.7204,0.6827,0.6949,0.8492,0.7950,0.8193,reject (-0.0123 < 0.01; CUAD-only kept)
 MLP_nohead,mlp,no_headings,no,best MLP config on text_no_heading,0.7336,0.6935,0.7095,0.8413,0.8231,0.8289,freeze_no_headings
+DT_A1,decision_tree,no_headings,no,"binary presence, vocab=1500/min_df=5, depth=8, leaf=20, balanced, thr=val_clause_F1",0.3042,0.6309,0.3798,0.5767,0.8755,0.6645,keep (+0.0245)
+DT_A2,decision_tree,no_headings,no,"binary presence, vocab=600/min_df=10, depth=8, leaf=25, balanced, thr=val_clause_F1",0.2569,0.6489,0.3420,0.5593,0.8944,0.6611,reject (-0.0379 < 0.01)
+DT_A3,decision_tree,no_headings,no,"binary presence, vocab=2000/min_df=5, depth=10, leaf=15, unweighted, thr=val_clause_F1",0.6316,0.5480,0.5758,0.7570,0.6872,0.7165,keep (+0.1960)

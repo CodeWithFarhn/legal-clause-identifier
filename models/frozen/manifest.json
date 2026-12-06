@@ -14,15 +14,17 @@
     "Audit Rights"
   ],
   "dt_best_config": {
-    "max_depth": 8,
-    "min_samples_leaf": 10,
-    "class_weight": "balanced",
-    "min_df": 3,
-    "max_features": 10000,
+    "max_features": 2000,
+    "min_df": 5,
+    "max_depth": 10,
+    "min_samples_leaf": 15,
+    "class_weight": null,
+    "feature_type": "binary_presence",
     "ngram_range": [
       1,
       2
-    ]
+    ],
+    "threshold_objective": "val_clause_f1"
   },
   "mlp_best_config": {
     "hidden_layer_sizes": [
@@ -39,16 +41,16 @@
     ]
   },
   "files_sha256": {
-    "decision_tree_no_headings.pkl": "ce290cb57a4a17877f9184f0f7d2be3b18398c4415b66461f4c92cce71848d0a",
-    "decision_tree_with_headings.pkl": "7ff6c74292d08570f799d2660368784955ff9ae071491d3dedee667d6c8acd98",
+    "decision_tree_no_headings.pkl": "533ff8d3ead0dd0242b339fecbbb174a5bc7ef5def2e8e317b0e1d62fd375b27",
+    "decision_tree_with_headings.pkl": "d5878131a42bdadc1d351b97922bbeca9fa498741842fea14921b5ba484aa006",
     "mlp_no_headings.pkl": "3965cfd37cbe4dd137b547f4348f4fd738e296bf2ad073ffa318ac91514a61b2",
     "mlp_with_headings.pkl": "0fa3954c5ce0a0885990ac2905d4d1c6cf9a9e7de11416f46c99e669783a7687",
-    "phase2_summary.json": "f6dfd63789faa8a09ff0a509247bca55c5aeb0c5552615cb4315911cc810cfb8",
-    "thresholds.json": "e73b7ce38ee4440a7e4226028abb3a47bcf07222529c2e5fc26952f9f83428a0",
-    "tree_rules_no_headings.txt": "c6ec35950fff58d2ed8332b2b408483d12326a618106a2b723a5205222b4881d",
-    "tree_rules_with_headings.txt": "92f895e44d365970f12bd4c670f2cb2feeaf09779ae91347c58c953f8870f75e",
-    "vocab_dt_no_headings.json": "c7f1013dd4595f47732578d8e6629bb35fdf719b68d04f93970828563d2b04c0",
-    "vocab_dt_with_headings.json": "3748b001602b0d1f41cddd0a67e6389023c094f49e1a2df1ca1e36216691b979",
+    "phase2_summary.json": "54fb67200f5a51dfa85ef6097de107f7e0d0a0f706a4471d6ef325ffff2c0fdd",
+    "thresholds.json": "ee12996453cc69cbdafc2a0aa38877b08834f658316ea280bf0e27a35933bb8b",
+    "tree_rules_no_headings.txt": "233d2d6a12a5579a3332570efb7c02924a4f0083ee023b56aa1bd2a523c6fe89",
+    "tree_rules_with_headings.txt": "e2e8c43b18f4a7656d81edb3772374b99479c4c8aac2fa80627bc23654ff97ab",
+    "vocab_dt_no_headings.json": "0f6f0ae449645fec80015fdf09ef5436c686d43cdd5660897617d776262d19b0",
+    "vocab_dt_with_headings.json": "72a4b5b2fa46074127514c85146275fdd90cc36a9035cddc8a555b9187edc20b",
     "vocab_mlp_no_headings.json": "c7f1013dd4595f47732578d8e6629bb35fdf719b68d04f93970828563d2b04c0",
     "vocab_mlp_with_headings.json": "3748b001602b0d1f41cddd0a67e6389023c094f49e1a2df1ca1e36216691b979"
   }
