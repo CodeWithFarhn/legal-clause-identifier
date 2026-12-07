@@ -4,6 +4,11 @@ __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
 
+# Virtual environments
+.venv/
+venv/
+env/
+
 # Raw and regenerated datasets (reproducible via shared/download_data.py and shared/segmenter.py)
 data/raw/*
 !data/raw/.gitkeep
@@ -14,9 +19,27 @@ data/processed/*
 models/frozen/*.pkl
 models/frozen/vocab_*.json
 
-# Exploratory / one-off scripts
+# AI assistant / agent instructions and local metadata (not part of submission)
+AGENTS.md
+CLAUDE.md
+.gemini/
+.claude/
+.cursor/
+.cursorrules
+.copilot/
+.antigravity/
+.windsurf/
+
+# Extra / non-submission docs and exploratory scripts
+docs/proposal_ids.md
+docs/course_outline.md
 scratch/
 
-# OS / editor noise
+# OS, editor, and temporary files
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
+*.log
+*.tmp
+*.bak
