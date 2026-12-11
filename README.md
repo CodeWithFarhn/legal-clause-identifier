@@ -11,7 +11,7 @@ An end-to-end, explainable NLP and symbolic reasoning pipeline for identifying k
 Reviewing long commercial contracts manually is slow and error-prone. This project combines:
 1. **Multi-Label Clause Classification** across 10 high-impact contract clause categories using hand-built sparse text features (tokenization, n-grams, binary presence, and TF-IDF — no NLTK, Hugging Face, or LLM libraries).
 2. **Structured Fact Extraction** for termination notice periods, renewal opt-out notice periods, and liability cap expressions.
-3. **Symbolic Forward-Chaining Rule Engine (`R1`–`R10`)** implemented in Python and mirrored in **SWI-Prolog (`ai_lab/rules.pl`)** with 100% cross-verified agreement.
+3. **Symbolic Forward-Chaining Rule Engine (`R1`–`R10`)** implemented in Python and mirrored in **SWI-Prolog (`legal_ai/reasoning/rules.pl`)** with 100% cross-verified agreement.
 4. **Traceable Explainability** attaching the exact rule ID, inference pass, supporting clause numbers, exact clause text, facts used, and a non-legal-advice notice to every flag.
 5. **Direct Verification & Interactive Testing** inside [AI_Lab_Project.ipynb](notebooks/AI_Lab_Project.ipynb) so reviewers can inspect real test-split predictions side-by-side against ground truth or classify custom clauses on demand.
 
@@ -58,7 +58,7 @@ Evaluated on the locked test split (**77 contracts / 7,643 clauses**; full metri
 | Python vs SWI-Prolog Agreement (MLP predictions) | **100.0%** (77 / 77 contracts) |
 | Complete Traceable Explanations (Rule ID + Clause Text + Facts + Disclaimer) | **100.0%** (145 / 145 flags) |
 
-**Rules Implemented (`ai_lab/rules.py` & `ai_lab/rules.pl`):**
+**Rules Implemented (`legal_ai/reasoning/rules.py` & `legal_ai/reasoning/rules.pl`):**
 - `R1` `termination_without_notice` — Termination For Convenience present without an extracted notice period.
 - `R2` `missing_governing_law` — No Governing Law clause identified in the contract.
 - `R3` `uncapped_liability_risk` — Uncapped Liability present with no Cap On Liability.
@@ -76,32 +76,40 @@ Evaluated on the locked test split (**77 contracts / 7,643 clauses**; full metri
 
 ```text
 legal-clause-identifier/
-├── notebooks/
-│   ├── AI_Lab_Project.ipynb        # Main standalone submission notebook (split loading, EDA, models, rules, verification & interactive tester)
-│   └── 01_eda.ipynb                # Exploratory data analysis notebook (train + val only)
-├── ai_lab/
-│   ├── classifiers/
+├── legal_ai/
+│   ├── data/
+│   │   ├── download_data.py        # CUAD & LEDGAR downloader
+│   │   ├── loader.py               # CSV and YAML config loader
+│   │   ├── segmenter.py            # Contract clause segmenter & heading stripper
+│   │   ├── split.py                # Deterministic contract-level 70/15/15 splitter + SHA256
+│   │   └── leakage_checks.py       # Contract overlap, heading leakage, and LEDGAR dedup checks
+│   ├── models/
+│   │   ├── features.py             # Hand-built tokenizer, n-grams, binary & TF-IDF sparse vectorizer
+│   │   ├── baseline.py             # Keyword/regex baseline classifier
 │   │   ├── decision_tree.py        # Interpretable binary Decision Tree + readable rule export
 │   │   ├── mlp.py                  # Primary binary MLP with train-only oversampling
 │   │   ├── metrics.py              # Clause-level and contract-level P/R/F1 & threshold selection
 │   │   ├── run_phase2.py           # Full Phase 2 training & validation pipeline
-│   │   └── tune_tree.py            # Decision Tree depth/leaf tuning script
-│   ├── facts.py                    # Regex fact extraction (notice periods, liability caps, governing law)
-│   ├── rules.py                    # Rule definitions (R1–R10)
-│   ├── engine.py                   # Forward-chaining inference engine with firing trace
-│   ├── rules.pl                    # SWI-Prolog mirror of R1–R10
-│   ├── check_prolog.py             # Python vs SWI-Prolog agreement verifier
-│   ├── explain.py                  # Traceable explanation builder with disclaimer
-│   ├── run_val_rules.py            # Validation rule engine evaluation
-│   └── evaluate_test.py            # Locked single-pass test evaluator (logs to reports/test_access_log.csv)
-├── shared/
-│   ├── download_data.py            # CUAD & LEDGAR downloader
-│   ├── loader.py                   # CSV and YAML config loader
-│   ├── segmenter.py                # Contract clause segmenter & heading stripper
-│   ├── split.py                    # Deterministic contract-level 70/15/15 splitter + SHA256
-│   ├── leakage_checks.py           # Contract overlap, heading leakage, and LEDGAR dedup checks
-│   ├── features.py                 # Hand-built tokenizer, n-grams, binary & TF-IDF sparse vectorizer
-│   └── baseline.py                 # Keyword/regex baseline classifier
+│   │   ├── tune_tree.py            # Decision Tree depth/leaf tuning script
+│   │   └── train_frozen.py         # Regenerates frozen .pkl & vocab JSONs from manifest.json configs
+│   ├── reasoning/
+│   │   ├── facts.py                # Regex fact extraction (notice periods, liability caps, governing law)
+│   │   ├── rules.py                # Rule definitions (R1–R10)
+│   │   ├── rules.pl                # SWI-Prolog mirror of R1–R10
+│   │   ├── engine.py               # Forward-chaining inference engine with firing trace
+│   │   ├── explain.py              # Traceable explanation builder with disclaimer
+│   │   └── check_prolog.py         # Python vs SWI-Prolog agreement verifier
+│   ├── evaluation/
+│   │   ├── run_val_rules.py        # Validation rule engine evaluation
+│   │   └── evaluate_test.py        # Locked single-pass test evaluator (logs to reports/test_access_log.csv)
+│   └── service.py                  # Hash-verified inference facade used by the demo app
+├── app/
+│   ├── api/                        # FastAPI backend (main.py, schemas.py)
+│   └── frontend/                   # React + Vite + Tailwind v1 UI
+├── notebooks/
+│   ├── AI_Lab_Project.ipynb        # Standalone submission notebook (EDA, models, rules, interactive tester)
+│   └── 01_eda.ipynb                # Exploratory data analysis notebook (train + val only)
+├── tests/                          # Automated integration and safety tests
 ├── configs/
 │   └── config.yaml                 # Project paths, categories, and hyperparameters
 ├── data/
@@ -111,7 +119,8 @@ legal-clause-identifier/
 ├── models/frozen/                  # Frozen manifest, thresholds, Phase 2 summary, readable tree rules
 ├── reports/                        # Experiment log, test evaluation JSON, access log, manual check template
 ├── docs/                           # Project proposal, data dictionary, analysis log
-├── requirements.txt                # Python dependencies
+├── requirements.txt                # Core ML & reasoning dependencies
+├── requirements-app.txt            # Optional demo app & test dependencies
 └── README.md
 ```
 
@@ -132,7 +141,7 @@ legal-clause-identifier/
    - `data/processed/train/clauses.csv`
    - `data/processed/val/clauses.csv`
    - `data/processed/test/clauses.csv`
-   *(If not already present locally, generate them via `python -m shared.download_data` and `python -m shared.segmenter`.)*
+   *(If not already present locally, generate them via `python -m legal_ai.data.download_data` and `python -m legal_ai.data.segmenter`.)*
 2. Launch Jupyter and open `notebooks/AI_Lab_Project.ipynb`:
    ```bash
    jupyter notebook notebooks/AI_Lab_Project.ipynb
@@ -146,19 +155,19 @@ legal-clause-identifier/
 ### Option B — Run the Modular CLI Pipeline
 ```bash
 # 1. Download data, segment clauses, and verify contract-level split
-python -m shared.download_data
-python -m shared.segmenter
-python -m shared.leakage_checks
+python -m legal_ai.data.download_data
+python -m legal_ai.data.segmenter
+python -m legal_ai.data.leakage_checks
 
 # 2. Train & validate classifiers (Baseline, Decision Tree, MLP)
-python -m ai_lab.classifiers.run_phase2
-python -m ai_lab.classifiers.tune_tree
+python -m legal_ai.models.run_phase2
+python -m legal_ai.models.tune_tree
 
 # 3. Validate rule engine & SWI-Prolog agreement on validation split
-python -m ai_lab.run_val_rules
+python -m legal_ai.evaluation.run_val_rules
 
 # 4. Run single-pass locked test evaluation (appends to reports/test_access_log.csv)
-python -m ai_lab.evaluate_test
+python -m legal_ai.evaluation.evaluate_test
 ```
 
 ---
@@ -172,25 +181,35 @@ python -m ai_lab.evaluate_test
 
 ---
 
-## 7. Demo app
+## 7. Demo app (extra, beyond proposal)
 
-On branch `app`, an optional web UI (FastAPI + React/Tailwind) exposes the frozen classifiers and forward-chaining rule engine without running the monolithic notebook:
+An optional web UI (FastAPI + React/Tailwind under `app/`) exposes the frozen classifiers and forward-chaining rule engine without running the monolithic notebook:
 
 - **Contract Analyzer:** Paste a contract, upload a plain-text `.txt` file, or load a sample contract to view annotated clauses, extracted facts, fired rules (`R1`–`R10` with Pass 1/Pass 2 chaining), clickable clause-to-rule highlighting, optional SWI-Prolog cross-checking, and JSON/Markdown audit export.
 - **Single-Clause Playground:** Test any clause across all 10 categories with MLP probabilities vs. tuned thresholds, side-by-side MLP / Decision Tree / Regex Baseline predictions, and an interactive Decision Tree root-to-leaf path inspector.
-- **Safety & Privacy Controls:** SHA-256 verification of every frozen artifact against `models/frozen/manifest.json` before unpickling; strict input caps (250 KB contract / 10 KB clause); uploaded text is processed strictly in memory and never stored or logged; prominent non-legal-advice and CUAD segmentation notices.
+- **Safety & Privacy Controls:** SHA-256 verification of every frozen artifact before unpickling; strict input caps (250 KB contract / 10 KB clause); uploaded text is processed strictly in memory and never stored or logged; prominent non-legal-advice and CUAD segmentation notices.
+- **Frozen Model Note:** Binary `.pkl` models and `vocab_*.json` files are gitignored. On a fresh clone, `python -m legal_ai.models.train_frozen` regenerates them from the exact frozen hyperparameters in `models/frozen/manifest.json` (no CV or tuning). Decision Trees (`decision_tree_*.pkl`), vocabularies (`vocab_*.json`), and thresholds match `manifest.json` bit-for-bit; the regenerated MLP binaries (`mlp_no_headings.pkl`, `mlp_with_headings.pkl`) differ in SHA-256 from `manifest.json` due to BLAS floating-point variance across runs, so `train_frozen.py` records their verified local checksums in `models/frozen/local_hashes.json` (while preserving `manifest.json` untouched).
 
-### First-Time Setup (Demo App)
+### Fresh-Clone Setup (Demo App)
 ```bash
-pip install -r requirements-app.txt
-python -m ai_lab.train_frozen          # only needed if models/frozen/*.pkl are not yet on disk
-npm --prefix frontend install
-npm --prefix frontend run build
+# 1. Install core + demo app Python dependencies
+pip install -r requirements.txt -r requirements-app.txt
+
+# 2. Prepare dataset (if data/processed/clauses.csv is not already present)
+python -m legal_ai.data.download_data
+python -m legal_ai.data.segmenter
+
+# 3. Regenerate frozen models & vocabularies from manifest.json configs
+python -m legal_ai.models.train_frozen
+
+# 4. Build the React frontend bundle into app/frontend/dist/
+npm --prefix app/frontend install
+npm --prefix app/frontend run build
 ```
 
-### One-Command Startup
+### One-Command Startup (after setup)
 ```bash
-python -m api.main
+python -m app.api.main
 ```
 Then open **http://127.0.0.1:8000** in your browser.
 

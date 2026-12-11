@@ -10,13 +10,13 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import precision_recall_fscore_support
 
-from shared.features import TextVectorizer
-from shared.loader import load_clauses_csv, load_config
-from ai_lab.facts import extract_contract_facts
-from ai_lab.rules import RULES
-from ai_lab.engine import run_forward_chaining
-from ai_lab.check_prolog import compare_python_vs_prolog
-from ai_lab.explain import build_explanations
+from legal_ai.models.features import TextVectorizer
+from legal_ai.data.loader import load_clauses_csv, load_config
+from legal_ai.reasoning.facts import extract_contract_facts
+from legal_ai.reasoning.rules import RULES
+from legal_ai.reasoning.engine import run_forward_chaining
+from legal_ai.reasoning.check_prolog import compare_python_vs_prolog
+from legal_ai.reasoning.explain import build_explanations
 
 
 def load_frozen_predictions(

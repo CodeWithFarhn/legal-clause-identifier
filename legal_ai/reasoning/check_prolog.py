@@ -1,11 +1,11 @@
-"""Cross-check Python forward-chaining rule outputs against SWI-Prolog (ai_lab/rules.pl)."""
+"""Cross-check Python forward-chaining rule outputs against SWI-Prolog (legal_ai/reasoning/rules.pl)."""
 
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
-from ai_lab.engine import build_working_memory, run_forward_chaining
+from legal_ai.reasoning.engine import build_working_memory, run_forward_chaining
 
 RULES_PL = Path(__file__).with_name("rules.pl").resolve()
 

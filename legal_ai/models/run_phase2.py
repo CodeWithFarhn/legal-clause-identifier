@@ -11,17 +11,17 @@ import numpy as np
 import pandas as pd
 from scipy import sparse
 
-from shared.baseline import predict_baseline_all
-from shared.features import TextVectorizer
-from shared.loader import load_clauses_csv, load_config
-from ai_lab.classifiers.decision_tree import format_tree_rules, train_binary_tree
-from ai_lab.classifiers.metrics import (
+from legal_ai.models.baseline import predict_baseline_all
+from legal_ai.models.features import TextVectorizer
+from legal_ai.data.loader import load_clauses_csv, load_config
+from legal_ai.models.decision_tree import format_tree_rules, train_binary_tree
+from legal_ai.models.metrics import (
     append_experiment_log,
     clause_prf,
     evaluate_all_categories,
     select_best_threshold,
 )
-from ai_lab.classifiers.mlp import train_binary_mlp
+from legal_ai.models.mlp import train_binary_mlp
 
 RARE_CATEGORIES = ["Uncapped Liability", "Notice Period To Terminate Renewal"]
 LEDGAR_CLEAN_MAP = {

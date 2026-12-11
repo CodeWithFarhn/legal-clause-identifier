@@ -10,10 +10,10 @@ from pathlib import Path
 import numpy as np
 from scipy import sparse
 
-from shared.features import TextVectorizer
-from shared.loader import load_clauses_csv, load_config
-from ai_lab.classifiers.decision_tree import format_tree_rules, train_binary_tree
-from ai_lab.classifiers.metrics import (
+from legal_ai.models.features import TextVectorizer
+from legal_ai.data.loader import load_clauses_csv, load_config
+from legal_ai.models.decision_tree import format_tree_rules, train_binary_tree
+from legal_ai.models.metrics import (
     append_experiment_log,
     evaluate_all_categories,
     select_best_threshold,

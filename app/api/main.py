@@ -15,15 +15,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from ai_lab.explain import DISCLAIMER
-from ai_lab.service import (
+from legal_ai.reasoning.explain import DISCLAIMER
+from legal_ai.service import (
     MAX_CONTRACT_CHARS,
     SAMPLE_CONTRACTS,
     SEGMENTATION_NOTE,
     LegalReasoningService,
     ModelIntegrityError,
 )
-from api.schemas import ClauseRequest, ContractRequest
+from app.api.schemas import ClauseRequest, ContractRequest
 
 MAX_UPLOAD_BYTES = MAX_CONTRACT_CHARS  # 250 KB UTF-8 plain text cap
 FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
@@ -167,4 +167,4 @@ app = create_app()
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("api.main:app", host="127.0.0.1", port=8000, reload=False, access_log=False)
+    uvicorn.run("app.api.main:app", host="127.0.0.1", port=8000, reload=False, access_log=False)

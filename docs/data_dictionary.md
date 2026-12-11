@@ -62,7 +62,7 @@ This document records the raw data sources, licences, download date, file invent
 
 ## 4. Processed Dataset
 - `data/splits/split.json` (+ `data/splits/split.json.sha256`): locked contract-level 70/15/15 split (`seed=42`, SHA256 `084f723f785d4b92252d4e53a8ba6dd5f95455028a092eec70443babcbb2ee40`).
-- `data/processed/clauses.csv` (62,245,276 bytes, 55,559 rows): multi-label clause table produced by `shared/segmenter.py` with columns:
+- `data/processed/clauses.csv` (62,245,276 bytes, 55,559 rows): multi-label clause table produced by `legal_ai/data/segmenter.py` with columns:
   - `clause_id`, `contract_id`, `split`, `clause_index`, `clause_number`, `heading`, `text`, `text_no_heading`, `char_start`, `char_end`
   - 10 binary (`0`/`1`) label columns: `Governing Law`, `Anti-Assignment`, `Cap On Liability`, `Uncapped Liability`, `Termination For Convenience`, `Renewal Term`, `Notice Period To Terminate Renewal`, `Non-Compete`, `Exclusivity`, `Audit Rights` (all-zero rows = "no key clause").
 

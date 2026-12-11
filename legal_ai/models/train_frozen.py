@@ -10,10 +10,10 @@ from pathlib import Path
 import numpy as np
 from scipy import sparse
 
-from ai_lab.classifiers.decision_tree import train_binary_tree
-from ai_lab.classifiers.mlp import train_binary_mlp
-from shared.features import TextVectorizer
-from shared.loader import load_clauses_csv, load_config
+from legal_ai.models.decision_tree import train_binary_tree
+from legal_ai.models.mlp import train_binary_mlp
+from legal_ai.models.features import TextVectorizer
+from legal_ai.data.loader import load_clauses_csv, load_config
 
 
 def _to_binary(mat: sparse.csr_matrix) -> sparse.csr_matrix:

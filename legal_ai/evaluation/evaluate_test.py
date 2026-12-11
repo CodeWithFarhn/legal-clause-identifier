@@ -1,4 +1,4 @@
-"""ONE-TIME locked test-set evaluation script (ai_lab/evaluate_test.py).
+"""ONE-TIME locked test-set evaluation script (legal_ai/evaluation/evaluate_test.py).
 
 Every call appends a row to reports/test_access_log.csv.
 Evaluates the frozen models (Baseline, Decision Tree, MLP; with & without headings),
@@ -15,17 +15,17 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from shared.baseline import predict_baseline_all
-from shared.features import TextVectorizer
-from shared.loader import load_clauses_csv, load_config
-from ai_lab.classifiers.metrics import evaluate_all_categories
-from ai_lab.run_val_rules import (
+from legal_ai.models.baseline import predict_baseline_all
+from legal_ai.models.features import TextVectorizer
+from legal_ai.data.loader import load_clauses_csv, load_config
+from legal_ai.models.metrics import evaluate_all_categories
+from legal_ai.evaluation.run_val_rules import (
     evaluate_rule_propagation,
     gold_clause_labels,
     load_frozen_predictions,
     run_engine_on_split,
 )
-from ai_lab.check_prolog import compare_python_vs_prolog
+from legal_ai.reasoning.check_prolog import compare_python_vs_prolog
 
 
 def _predict_frozen_matrix(

@@ -1,7 +1,7 @@
 """Generate traceable, human-readable explanations for every fired rule."""
 
 from dataclasses import dataclass
-from ai_lab.engine import FiringTrace
+from legal_ai.reasoning.engine import FiringTrace
 
 DISCLAIMER = "Informational flag only — not legal advice."
 

@@ -2,7 +2,7 @@
 
 from typing import Literal
 from pydantic import BaseModel, Field
-from ai_lab.service import MAX_CLAUSE_CHARS, MAX_CONTRACT_CHARS
+from legal_ai.service import MAX_CLAUSE_CHARS, MAX_CONTRACT_CHARS
 
 
 class ClauseRequest(BaseModel):

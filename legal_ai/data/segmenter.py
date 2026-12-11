@@ -4,7 +4,7 @@ import csv
 import re
 from pathlib import Path
 
-from shared.loader import load_config, load_cuad_contracts, load_split_map
+from legal_ai.data.loader import load_config, load_cuad_contracts, load_split_map
 
 # Regexes for clause numbers, standalone headings, and page-number artifacts
 SECTION_START_RE = re.compile(

@@ -29,7 +29,7 @@
 - Independently cross-checked `CUAD_v1.json` and `master_clauses.csv`: both confirm **111 positive contracts** for `Uncapped Liability` (167 JSON spans / 151 CSV list items) and **111 positive contracts** for `Notice Period To Terminate Renewal` (122 JSON spans / 117 CSV list items).
 
 ### Contract Split & Leakage Audit
-- Created `data/splits/split.json` (`seed=42`, 357 train / 76 val / 77 test contracts) via iterative multi-label stratification (`shared/split.py`). SHA256: `084f723f785d4b92252d4e53a8ba6dd5f95455028a092eec70443babcbb2ee40`.
+- Created `data/splits/split.json` (`seed=42`, 357 train / 76 val / 77 test contracts) via iterative multi-label stratification (`legal_ai/data/split.py`). SHA256: `084f723f785d4b92252d4e53a8ba6dd5f95455028a092eec70443babcbb2ee40`.
 - All 10 categories have positives in train, val, and test (smallest span counts: `Notice Period To Terminate Renewal` with 16 val / 19 test spans; `Uncapped Liability` with 23 val / 25 test spans).
 - **Contract overlap:** 0 contracts shared across splits in both `split.json` and `clauses.csv`; SHA256 verified.
 - **LEDGAR near-duplicates vs CUAD val+test (15,031 clauses):** 0 exact and 0 near-duplicates (5-gram Jaccard >= 0.80) across the 4,494 clean-mapping LEDGAR train rows (`Governing Laws`: 3,167; `Assignments`: 1,327).
@@ -39,7 +39,7 @@
 
 - **Segmentation coverage (train+val only, 3,253 annotated spans):**
   - **96.0%** (3,124/3,253) fully covered by a single labelled clause (range: 90.9% `Non-Compete` to 99.0% `Governing Law`); **3.9%** (128) split across >=2 adjacent clauses; **0.03%** (1 `Anti-Assignment` span) uncovered.
-  - Overlap decision rule (`shared/segmenter.py:assign_multilabels`): a clause receives label `1` for category `c` if an annotated span overlaps it by `>= 10` characters OR `overlap / span_len >= 0.50`.
+  - Overlap decision rule (`legal_ai/data/segmenter.py:assign_multilabels`): a clause receives label `1` for category `c` if an annotated span overlaps it by `>= 10` characters OR `overlap / span_len >= 0.50`.
 - **Boilerplate overlap (val positives with exact/near duplicate in train, 5-word shingle Jaccard >= 0.80; report only, nothing removed):**
   - `Anti-Assignment`: 3.7% (1 exact, 2 near / 81); `Termination For Convenience`: 2.9% (0 exact, 1 near / 34); `Governing Law`: 1.4% (0 exact, 1 near / 69); all other 7 categories: 0.0%.
 - **Audit note:** The Phase 1 LEDGAR near-duplicate check read CUAD `val` and `test` clause text to build the 5-gram dedup index (counts only reported; no test text inspected or used for tuning).
@@ -68,10 +68,10 @@
 - Re-froze DT artifacts in `models/frozen/` (MLP untouched); new `manifest.json` SHA256: `857915b3299f67c7e5afb01a5f20f1b3952b45a5858e284fc1ee49f1ae01a6dc`.
 
 ### Phase 3 — Fact Extraction, Rules (`R1`–`R10`), Prolog & Explainability
-- Implemented `ai_lab/facts.py`, `ai_lab/rules.py` (10 rules `R1`–`R10`, with `R10` demonstrating multi-step forward chaining over derived flags `R5` + `R7`), `ai_lab/engine.py`, `ai_lab/rules.pl`, `ai_lab/check_prolog.py`, and `ai_lab/explain.py`.
+- Implemented `legal_ai/reasoning/facts.py`, `legal_ai/reasoning/rules.py` (10 rules `R1`–`R10`, with `R10` demonstrating multi-step forward chaining over derived flags `R5` + `R7`), `legal_ai/reasoning/engine.py`, `legal_ai/reasoning/rules.pl`, `legal_ai/reasoning/check_prolog.py`, and `legal_ai/reasoning/explain.py`.
 - **Validation (76 contracts):** Rule propagation vs gold macro-F1 = `0.7201` (MLP `no_headings`) vs `0.5266` (DT `no_headings`); SWI-Prolog agreement = **100.0% (76/76)** on both gold and MLP; explanation completeness = **100.0% (172/172 flags)**.
 
-### One-Time Locked Test Evaluation (`ai_lab/evaluate_test.py` -> `reports/test_access_log.csv`)
+### One-Time Locked Test Evaluation (`legal_ai/evaluation/evaluate_test.py` -> `reports/test_access_log.csv`)
 - **Test set (77 contracts / 7,643 clauses):**
   - Baseline (`with` / `no_headings`): clause macro-F1 `0.3442` / `0.3216`; contract macro-F1 `0.5585` / `0.5282`.
   - Decision Tree `DT_A3` (`with` / `no_headings`): clause macro-F1 `0.5349` / `0.5501`; contract macro-F1 `0.7171` / `0.7224`.

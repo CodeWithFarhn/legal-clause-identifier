@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 import pandas as pd
 
-from shared.loader import load_config
+from legal_ai.data.loader import load_config
 
 # Keywords closely matching each CUAD category name (used to measure heading leakage on train+val)
 HEADING_KEYWORDS = {

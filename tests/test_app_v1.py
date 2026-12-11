@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from ai_lab.service import MAX_CLAUSE_CHARS, MAX_CONTRACT_CHARS, LegalReasoningService, ModelIntegrityError
-from api.main import MAX_UPLOAD_BYTES, create_app
-from shared.segmenter import segment_raw_text
+from legal_ai.service import MAX_CLAUSE_CHARS, MAX_CONTRACT_CHARS, LegalReasoningService, ModelIntegrityError
+from app.api.main import MAX_UPLOAD_BYTES, create_app
+from legal_ai.data.segmenter import segment_raw_text
 
 
 @pytest.fixture(scope="module")

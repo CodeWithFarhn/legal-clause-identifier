@@ -1,7 +1,7 @@
 """Forward-chaining inference engine with firing trace for every derived flag."""
 
 from dataclasses import dataclass
-from ai_lab.rules import RULES, Rule
+from legal_ai.reasoning.rules import RULES, Rule
 
 
 @dataclass

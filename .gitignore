@@ -9,13 +9,13 @@ __pycache__/
 venv/
 env/
 
-# Raw and regenerated datasets (reproducible via shared/download_data.py and shared/segmenter.py)
+# Raw and regenerated datasets (reproducible via legal_ai/data/download_data.py and legal_ai/data/segmenter.py)
 data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
 
-# Large frozen model binaries and vocab JSONs (regenerated via run_phase2.py and tune_tree.py)
+# Large frozen model binaries and vocab JSONs (regenerated via legal_ai/models/train_frozen.py)
 models/frozen/*.pkl
 models/frozen/vocab_*.json
 models/frozen/local_hashes.json
@@ -32,7 +32,6 @@ CLAUDE.md
 .windsurf/
 
 # Extra / non-submission docs and exploratory scripts
-docs/proposal_ids.md
 docs/course_outline.md
 scratch/
 
@@ -46,5 +45,5 @@ Thumbs.db
 *.bak
 
 # Frontend dependencies and build artifacts
-frontend/node_modules/
-frontend/dist/
+app/frontend/node_modules/
+app/frontend/dist/

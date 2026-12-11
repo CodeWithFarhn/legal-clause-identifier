@@ -1,7 +1,7 @@
 """Inference service facade for the Explainable Legal Document Reasoning System.
 
-Reuses existing shared/ and ai_lab/ modules directly, verifies SHA-256 hashes of
-frozen artifacts before unpickling, and keeps all contract text strictly in memory.
+Reuses legal_ai/ data, model, and reasoning modules directly, verifies SHA-256
+hashes of frozen artifacts before unpickling, and keeps contract text in memory.
 """
 
 import hashlib
@@ -13,13 +13,13 @@ from typing import Any
 import numpy as np
 from scipy import sparse
 
-from ai_lab.check_prolog import compare_python_vs_prolog, find_swipl
-from ai_lab.engine import run_forward_chaining
-from ai_lab.explain import DISCLAIMER, build_explanations
-from ai_lab.facts import extract_contract_facts
-from shared.baseline import predict_baseline_all
-from shared.features import TextVectorizer
-from shared.segmenter import extract_heading_and_number, segment_raw_text
+from legal_ai.reasoning.check_prolog import compare_python_vs_prolog, find_swipl
+from legal_ai.reasoning.engine import run_forward_chaining
+from legal_ai.reasoning.explain import DISCLAIMER, build_explanations
+from legal_ai.reasoning.facts import extract_contract_facts
+from legal_ai.models.baseline import predict_baseline_all
+from legal_ai.models.features import TextVectorizer
+from legal_ai.data.segmenter import extract_heading_and_number, segment_raw_text
 
 SEGMENTATION_NOTE = (
     "Note: Pasted or uploaded contracts may segment differently from CUAD training "
@@ -175,7 +175,7 @@ class LegalReasoningService:
             raise ModelIntegrityError(f"Artifact '{filename}' not listed in manifest.json.")
         if not fpath.exists():
             raise ModelIntegrityError(
-                f"Frozen artifact missing: {fpath}. Run 'python -m ai_lab.train_frozen' to generate artifacts."
+                f"Frozen artifact missing: {fpath}. Run 'python -m legal_ai.models.train_frozen' to generate artifacts."
             )
 
         is_text = filename.endswith((".json", ".txt"))
