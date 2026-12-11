@@ -297,5 +297,33 @@ def build_clauses_csv(config_path: str = "configs/config.yaml") -> Path:
     return out_path
 
 
+def segment_raw_text(text: str, contract_id: str = "UPLOADED_CONTRACT") -> list[dict]:
+    """Segment raw pasted/uploaded contract text into clause dicts with clause_id.
+
+    Wrapper around segment_contract() that normalizes line endings and attaches
+    stable clause_id values so output plugs directly into extract_contract_facts().
+    """
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    clauses = segment_contract(normalized)
+    if not clauses and sum(ch.isalnum() for ch in normalized) >= MIN_CLAUSE_ALNUM:
+        # Fallback for short single-paragraph pastes that had no blank-line breaks
+        cleaned = _clean_ws(normalized)
+        cnum, heading, text_no_heading = extract_heading_and_number(normalized)
+        clauses = [
+            {
+                "clause_index": 0,
+                "clause_number": cnum,
+                "heading": heading,
+                "text": cleaned,
+                "text_no_heading": text_no_heading,
+                "char_start": 0,
+                "char_end": len(normalized),
+            }
+        ]
+    for cl in clauses:
+        cl["clause_id"] = f"{contract_id}__c{cl['clause_index']:04d}"
+    return clauses
+
+
 if __name__ == "__main__":
     build_clauses_csv()

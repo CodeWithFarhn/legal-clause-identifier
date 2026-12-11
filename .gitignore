@@ -18,6 +18,7 @@ data/processed/*
 # Large frozen model binaries and vocab JSONs (regenerated via run_phase2.py and tune_tree.py)
 models/frozen/*.pkl
 models/frozen/vocab_*.json
+models/frozen/local_hashes.json
 
 # AI assistant / agent instructions and local metadata (not part of submission)
 AGENTS.md
@@ -43,3 +44,7 @@ Thumbs.db
 *.log
 *.tmp
 *.bak
+
+# Frontend dependencies and build artifacts
+frontend/node_modules/
+frontend/dist/

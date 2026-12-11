@@ -172,4 +172,28 @@ python -m ai_lab.evaluate_test
 
 ---
 
+## 7. Demo app
+
+On branch `app`, an optional web UI (FastAPI + React/Tailwind) exposes the frozen classifiers and forward-chaining rule engine without running the monolithic notebook:
+
+- **Contract Analyzer:** Paste a contract, upload a plain-text `.txt` file, or load a sample contract to view annotated clauses, extracted facts, fired rules (`R1`–`R10` with Pass 1/Pass 2 chaining), clickable clause-to-rule highlighting, optional SWI-Prolog cross-checking, and JSON/Markdown audit export.
+- **Single-Clause Playground:** Test any clause across all 10 categories with MLP probabilities vs. tuned thresholds, side-by-side MLP / Decision Tree / Regex Baseline predictions, and an interactive Decision Tree root-to-leaf path inspector.
+- **Safety & Privacy Controls:** SHA-256 verification of every frozen artifact against `models/frozen/manifest.json` before unpickling; strict input caps (250 KB contract / 10 KB clause); uploaded text is processed strictly in memory and never stored or logged; prominent non-legal-advice and CUAD segmentation notices.
+
+### First-Time Setup (Demo App)
+```bash
+pip install -r requirements-app.txt
+python -m ai_lab.train_frozen          # only needed if models/frozen/*.pkl are not yet on disk
+npm --prefix frontend install
+npm --prefix frontend run build
+```
+
+### One-Command Startup
+```bash
+python -m api.main
+```
+Then open **http://127.0.0.1:8000** in your browser.
+
+---
+
 *Built for AI Lab (CSL-441). Informational prototype only — not legal advice.*
