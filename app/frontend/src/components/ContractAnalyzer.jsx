@@ -1,20 +1,73 @@
 import React, { useRef, useState } from "react";
 import {
   AlertTriangle,
-  CheckCircle2,
+  ArrowRight,
+  BookmarkCheck,
+  CalendarClock,
+  ChevronDown,
+  ChevronRight,
+  Clock,
   Download,
   FileText,
-  Filter,
-  GitBranch,
+  FlaskConical,
+  HelpCircle,
+  Landmark,
+  Plus,
   Scale,
+  Shield,
   ShieldAlert,
-  Sparkles,
   Upload,
 } from "lucide-react";
 import { analyzeContract, uploadContractFile } from "../api";
-import { CATEGORY_STYLES } from "../constants";
+import { CATEGORY_DESCRIPTIONS, RULE_META } from "../constants";
 
 const MAX_CHARS = 250_000;
+const MAX_UPLOAD_BYTES = 250_000;
+const DISCLAIMER_TEXT = "Informational flags only — not legal advice.";
+
+const DURATION_HIGHLIGHT_RE =
+  /\b(?:(?:one\s+hundred\s+(?:twenty|eighty)|forty[\s-]+five|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|sixty|ninety)\s*(?:\(\s*\d{1,3}\s*\))?|\d{1,3})\s*(?:calendar\s+|business\s+|working\s+)?(?:days?|months?|years?)\b/gi;
+
+function escapeRegex(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function renderHighlightedClauseText(text, facts) {
+  const literals = [
+    ...(facts?.governing_laws || []),
+    ...(facts?.liability_caps || []),
+  ].filter(Boolean);
+
+  const parts = [];
+  if (literals.length > 0) {
+    parts.push(...literals.map(escapeRegex));
+  }
+  if (
+    (facts?.termination_notice_days?.length || 0) > 0 ||
+    (facts?.renewal_notice_days?.length || 0) > 0
+  ) {
+    parts.push(DURATION_HIGHLIGHT_RE.source);
+  }
+  if (parts.length === 0) return text;
+
+  const combined = new RegExp(`(${parts.join("|")})`, "gi");
+  const segments = text.split(combined);
+  if (segments.length <= 1) return text;
+
+  return segments.map((seg, i) =>
+    i % 2 === 1 ? (
+      <mark
+        key={i}
+        className="rounded bg-amber-100 px-1 py-0.5 text-slate-950 font-medium"
+        title="Extracted fact evidence"
+      >
+        {seg}
+      </mark>
+    ) : (
+      <React.Fragment key={i}>{seg}</React.Fragment>
+    )
+  );
+}
 
 function downloadTextFile(filename, content, mime = "text/plain;charset=utf-8") {
   const blob = new Blob([content], { type: mime });
@@ -30,69 +83,146 @@ function buildMarkdownReport(res) {
   const lines = [
     "# Legal Document Reasoning Audit Report",
     "",
-    `> **Disclaimer:** ${res.disclaimer}`,
+    `> **Notice:** ${res.disclaimer || DISCLAIMER_TEXT}`,
     `> ${res.segmentation_note}`,
     "",
     `- **Model:** ${res.model} (${res.mode})`,
     `- **Clauses Analyzed:** ${res.summary.total_clauses}`,
-    `- **Key Clauses Detected:** ${res.summary.flagged_clauses}`,
-    `- **Audit Flags Triggered:** ${res.summary.total_flags}`,
+    `- **Matched Clauses:** ${res.summary.flagged_clauses}`,
+    `- **Fired Flags:** ${res.summary.total_flags}`,
     "",
-    "## Extracted Structured Facts",
-    `- Termination Notice Days: ${res.facts.termination_notice_days.join(", ") || "None"}`,
-    `- Renewal Notice Days: ${res.facts.renewal_notice_days.join(", ") || "None"}`,
-    `- Liability Caps: ${res.facts.liability_caps.join("; ") || "None"}`,
-    `- Governing Law: ${res.facts.governing_laws.join(", ") || "None"}`,
+    "## Key Terms Extracted",
+    `- Termination Notice: ${res.facts.termination_notice_days.map((d) => `${d} days`).join(", ") || "Not found"}`,
+    `- Renewal Notice: ${res.facts.renewal_notice_days.map((d) => `${d} days`).join(", ") || "Not found"}`,
+    `- Governing Law: ${res.facts.governing_laws.join(", ") || "Not found"}`,
+    `- Liability Cap: ${res.facts.liability_caps.join("; ") || "Not found"}`,
     "",
-    "## Triggered Rules & Traceable Explanations",
+    "## Triggered Rules & Explanations",
   ];
   if (res.flags.length === 0) {
-    lines.push("No rules fired for this contract.");
+    lines.push("No flag — no rules fired for this contract.");
   } else {
     for (const f of res.flags) {
+      const meta = RULE_META[f.rule_id];
+      const badge = meta?.severity === "review" ? "Review recommended" : "Informational";
       lines.push(
-        `\n### [${f.rule_id}] ${f.flag_name} (Forward-chain Pass ${f.iteration})`,
-        `- **Description:** ${f.message}`,
-        `- **Clauses:** ${f.clause_numbers.length ? f.clause_numbers.join(", ") : "N/A (absence rule)"}`,
+        `\n### [${f.rule_id}] ${meta ? meta.title : f.flag_name} (${badge} · Pass ${f.iteration})`,
+        `- **Explanation:** ${meta ? meta.plainWhy : f.message}`,
+        `- **Supporting Clauses:** ${f.clause_numbers.length ? f.clause_numbers.join(", ") : "N/A (absence rule)"}`,
         `- **Facts Used:** ${f.facts_used.join("; ")}`,
-        `- **Supporting Text:** ${f.supporting_texts[0] || ""}`,
-        `- **Notice:** ${f.disclaimer}`
+        `- **Notice:** ${f.disclaimer || DISCLAIMER_TEXT}`
       );
     }
   }
+  lines.push("", `---`, `*${DISCLAIMER_TEXT}*`);
   return lines.join("\n") + "\n";
 }
 
-export default function ContractAnalyzer({ samples, swiplAvailable }) {
+function buildJsonExport(res) {
+  return JSON.stringify(
+    {
+      notice: res.disclaimer || DISCLAIMER_TEXT,
+      ...res,
+    },
+    null,
+    2
+  );
+}
+
+function Toggle({ checked, disabled, onChange, label }) {
+  return (
+    <label
+      className={`inline-flex items-center gap-2.5 text-sm select-none ${
+        disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+      }`}
+    >
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        disabled={disabled}
+        onClick={() => !disabled && onChange(!checked)}
+        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+          checked ? "bg-slate-900" : "bg-slate-400"
+        }`}
+      >
+        <span
+          className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+            checked ? "translate-x-4" : "translate-x-1"
+          }`}
+        />
+      </button>
+      <span className="font-medium text-slate-800">{label}</span>
+    </label>
+  );
+}
+
+export default function ContractAnalyzer({
+  samples,
+  swiplAvailable,
+  onSendToPlayground,
+  onOpenGuide,
+}) {
+  const [inputMode, setInputMode] = useState("upload"); // "upload" | "paste"
+  const [dragActive, setDragActive] = useState(false);
   const [text, setText] = useState("");
+  const [sourceLabel, setSourceLabel] = useState("");
   const [model, setModel] = useState("mlp");
   const [useHeadings, setUseHeadings] = useState(false);
   const [checkProlog, setCheckProlog] = useState(Boolean(swiplAvailable));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
-  const [filterCat, setFilterCat] = useState("ALL");
-  const [highlightedIds, setHighlightedIds] = useState([]);
-  const fileInputRef = useRef(null);
 
-  async function handleAnalyze(overrideText) {
-    const payloadText = typeof overrideText === "string" ? overrideText : text;
-    if (!payloadText.trim()) {
-      setError("Paste a contract or load a sample before analyzing.");
+  // 2-pane result view state
+  const [filterCat, setFilterCat] = useState("ALL");
+  const [activeClauseId, setActiveClauseId] = useState(null);
+  const [highlightedClauseId, setHighlightedClauseId] = useState(null);
+  const [rightTab, setRightTab] = useState("findings"); // "findings" | "trace"
+  const [expandedRuleId, setExpandedRuleId] = useState(null);
+  const [openRuleTraces, setOpenRuleTraces] = useState({});
+
+  const fileInputRef = useRef(null);
+  const clauseRefs = useRef({});
+
+  function sortFlagsReviewFirst(flags) {
+    return [...flags].sort((a, b) => {
+      const aRev = (RULE_META[a.rule_id]?.severity || "info") === "review" ? 0 : 1;
+      const bRev = (RULE_META[b.rule_id]?.severity || "info") === "review" ? 0 : 1;
+      return aRev - bRev;
+    });
+  }
+
+  function initResultView(data, label) {
+    const sortedFlags = sortFlagsReviewFirst(data.flags || []);
+    setResult({ ...data, flags: sortedFlags });
+    setSourceLabel(label);
+    setFilterCat("ALL");
+    const firstMatched =
+      data.clauses.find((c) => c.predicted_categories.length > 0) || data.clauses[0];
+    setActiveClauseId(firstMatched ? firstMatched.clause_id : null);
+    setHighlightedClauseId(null);
+    setExpandedRuleId(sortedFlags[0] ? sortedFlags[0].rule_id : null);
+    setOpenRuleTraces({});
+    setRightTab("findings");
+  }
+
+  async function handleAnalyze(overrideText, labelOverride) {
+    const payload = typeof overrideText === "string" ? overrideText : text;
+    if (!payload.trim()) {
+      setError("Upload a .txt contract, paste plain text, or click a sample contract below.");
       return;
     }
     setError("");
     setLoading(true);
-    setFilterCat("ALL");
-    setHighlightedIds([]);
     try {
       const data = await analyzeContract({
-        text: payloadText,
+        text: payload,
         model,
         useHeadings,
         checkProlog,
       });
-      setResult(data);
+      initResultView(data, labelOverride || sourceLabel || "Pasted contract");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -100,14 +230,22 @@ export default function ContractAnalyzer({ samples, swiplAvailable }) {
     }
   }
 
-  async function handleFileChange(e) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
+  async function processUploadedFile(file) {
     if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".txt")) {
+      setError("Only plain-text .txt files are supported.");
+      return;
+    }
+    if (file.size === 0) {
+      setError("Uploaded file is empty.");
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setError("Uploaded file exceeds the 250 KB maximum size.");
+      return;
+    }
     setError("");
     setLoading(true);
-    setFilterCat("ALL");
-    setHighlightedIds([]);
     try {
       const data = await uploadContractFile({
         file,
@@ -115,7 +253,7 @@ export default function ContractAnalyzer({ samples, swiplAvailable }) {
         useHeadings,
         checkProlog,
       });
-      setResult(data);
+      initResultView(data, file.name);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -123,454 +261,816 @@ export default function ContractAnalyzer({ samples, swiplAvailable }) {
     }
   }
 
-  function jumpToClauses(clauseIds) {
-    if (!clauseIds || clauseIds.length === 0) return;
+  function handleFileChange(e) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    processUploadedFile(file);
+  }
+
+  function handleDrop(e) {
+    e.preventDefault();
+    setDragActive(false);
+    const file = e.dataTransfer?.files?.[0];
+    processUploadedFile(file);
+  }
+
+  function jumpToClause(clauseId) {
     setFilterCat("ALL");
-    setHighlightedIds(clauseIds);
+    setActiveClauseId(clauseId);
+    setHighlightedClauseId(clauseId);
+    // Defer scroll slightly in case filterCat reset re-mounted the clause element
     setTimeout(() => {
-      const el = document.getElementById(`clause-${clauseIds[0]}`);
+      const el = clauseRefs.current[clauseId];
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-    }, 50);
+    }, 30);
+    setTimeout(() => {
+      setHighlightedClauseId((prev) => (prev === clauseId ? null : prev));
+    }, 1800);
   }
 
-  const visibleClauses = result
-    ? result.clauses.filter((cl) => {
-        if (filterCat === "ALL") return true;
-        if (filterCat === "FLAGGED") return cl.predicted_categories.length > 0;
-        return cl.predicted_categories.some((p) => p.category === filterCat);
-      })
-    : [];
+  function jumpToRule(ruleId) {
+    setRightTab("findings");
+    setExpandedRuleId(ruleId);
+  }
 
-  return (
-    <div className="space-y-6">
-      {/* Input & Controls Card */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <div>
-            <h2 className="text-base font-semibold text-slate-900">Contract Input</h2>
-            <p className="text-xs text-slate-500">
-              Processed strictly in memory — uploaded or pasted text is never stored or logged.
+  // ---------------------------------------------------------------------------
+  // START SCREEN: Drag-and-drop .txt + Paste toggle + 1-click Sample Cards
+  // ---------------------------------------------------------------------------
+  if (!result) {
+    return (
+      <div className="mx-auto max-w-4xl py-2 space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="font-serif text-2xl font-bold tracking-tight text-slate-950">
+              Contract Analyzer
+            </h2>
+            <p className="text-sm text-slate-700">
+              Upload a plain-text <code className="font-mono text-xs">.txt</code> contract, paste
+              text, or launch a sample agreement to classify clauses, extract terms, and evaluate
+              rules R1–R10.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {samples.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => {
-                  setText(s.text);
-                  handleAnalyze(s.text);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition"
-                title={s.description}
-              >
-                <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-                {s.id === "sample_commercial_saas" ? "Sample: SaaS (Chained R10)" : "Sample: Absence Rules"}
-              </button>
-            ))}
+
+          {/* Upload / Paste segmented toggle */}
+          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition"
+              onClick={() => {
+                setInputMode("upload");
+                setError("");
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                inputMode === "upload"
+                  ? "bg-slate-900 text-white"
+                  : "text-slate-700 hover:text-slate-950"
+              }`}
             >
-              <Upload className="h-3.5 w-3.5 text-slate-500" />
+              <Upload className="h-3.5 w-3.5" />
               Upload .txt
             </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".txt,text/plain"
-              className="hidden"
-              onChange={handleFileChange}
-            />
+            <button
+              type="button"
+              onClick={() => {
+                setInputMode("paste");
+                setError("");
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                inputMode === "paste"
+                  ? "bg-slate-900 text-white"
+                  : "text-slate-700 hover:text-slate-950"
+              }`}
+            >
+              <FileText className="h-3.5 w-3.5" />
+              Paste Text
+            </button>
           </div>
         </div>
 
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          rows={6}
-          maxLength={MAX_CHARS}
-          placeholder="Paste a plain-text commercial contract here (blank lines between clauses work best)..."
-          className="w-full rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 font-serif text-sm text-slate-800 placeholder:font-sans placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 transition"
-        />
-
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600">
-            <label className="flex items-center gap-2">
-              <span className="font-medium text-slate-700">Classifier:</span>
-              <select
-                value={model}
-                onChange={(e) => setModel(e.target.value)}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-slate-900 focus:outline-none"
+        {/* Main Input Card */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+          {inputMode === "upload" ? (
+            <div>
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragActive(true);
+                }}
+                onDragLeave={() => setDragActive(false)}
+                onDrop={handleDrop}
+                onClick={() => !loading && fileInputRef.current?.click()}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    if (!loading) fileInputRef.current?.click();
+                  }
+                }}
+                className={`cursor-pointer rounded-xl border-2 border-dashed px-6 py-10 text-center transition ${
+                  dragActive
+                    ? "border-slate-900 bg-slate-100/80"
+                    : "border-slate-300 bg-slate-50/70 hover:border-slate-500 hover:bg-slate-50"
+                } ${loading ? "opacity-60 pointer-events-none" : ""}`}
               >
-                <option value="mlp">MLP (10k TF-IDF, Primary)</option>
-                <option value="decision_tree">Decision Tree (Interpretable)</option>
-                <option value="baseline">Keyword / Regex Baseline</option>
-              </select>
-            </label>
-
-            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-800 shadow-2xs">
+                  <Upload className="h-5 w-5" />
+                </div>
+                <p className="mt-3 text-sm font-semibold text-slate-900">
+                  {loading ? "Analyzing uploaded contract..." : "Drop a .txt contract here, or click to browse"}
+                </p>
+                <p className="mt-1 text-xs text-slate-600">
+                  UTF-8 plain text only · Max 250 KB (250,000 characters) · Processed strictly in memory
+                </p>
+              </div>
               <input
-                type="checkbox"
-                checked={useHeadings}
-                onChange={(e) => setUseHeadings(e.target.checked)}
-                className="rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                ref={fileInputRef}
+                type="file"
+                accept=".txt,text/plain"
+                className="hidden"
+                onChange={handleFileChange}
               />
-              <span>Include headings</span>
-            </label>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <textarea
+                value={text}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  if (sourceLabel && e.target.value !== text) setSourceLabel("");
+                }}
+                rows={8}
+                maxLength={MAX_CHARS}
+                placeholder="Paste contract text here (blank lines between clauses give the cleanest segmentation)..."
+                className="w-full resize-y rounded-xl border border-slate-300 bg-white p-4 font-serif text-sm leading-6 text-slate-900 placeholder:font-sans placeholder:text-slate-500 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 transition"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                <span>Max 250,000 characters · UTF-8 plain text</span>
+                <span className="font-mono font-medium text-slate-700">
+                  {text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()} chars
+                </span>
+              </div>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => handleAnalyze()}
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50 transition"
+              >
+                <span>{loading ? "Analyzing Contract..." : "Analyze Pasted Contract"}</span>
+                {!loading && <ArrowRight className="h-4 w-4" />}
+              </button>
+            </div>
+          )}
 
-            <label
-              className={`inline-flex items-center gap-1.5 select-none ${
-                swiplAvailable ? "cursor-pointer" : "opacity-50 cursor-not-allowed"
-              }`}
-              title={
-                swiplAvailable
-                  ? "Cross-check Python forward chaining against SWI-Prolog (rules.pl)"
-                  : "SWI-Prolog (swipl) not installed on server"
-              }
-            >
-              <input
-                type="checkbox"
+          {/* Analysis Options */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/90 p-4 space-y-3">
+            <div className="flex flex-wrap items-center gap-4 text-sm">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Model
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  { id: "mlp", label: "MLP (Primary)" },
+                  { id: "decision_tree", label: "Decision Tree" },
+                  { id: "baseline", label: "Baseline" },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setModel(opt.id)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold border transition ${
+                      model === opt.id
+                        ? "border-slate-900 bg-slate-900 text-white"
+                        : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-6 pt-3 border-t border-slate-200">
+              <Toggle checked={useHeadings} onChange={setUseHeadings} label="Use headings" />
+              <Toggle
                 checked={checkProlog && swiplAvailable}
                 disabled={!swiplAvailable}
-                onChange={(e) => setCheckProlog(e.target.checked)}
-                className="rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                onChange={setCheckProlog}
+                label="Check with SWI-Prolog"
               />
-              <span>Cross-check with SWI-Prolog</span>
-            </label>
+            </div>
+          </div>
 
-            <span className="font-mono text-[11px] text-slate-400">
-              {text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()} chars
+          {error && (
+            <div className="flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-900">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <p className="text-center text-xs text-slate-600">
+            Processed strictly in memory (never stored or logged) ·{" "}
+            <strong className="text-slate-800">{DISCLAIMER_TEXT}</strong>
+          </p>
+        </div>
+
+        {/* 1-Click Sample Contracts */}
+        {samples.length > 0 && (
+          <section className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                1-Click Sample Contracts
+              </h3>
+              <span className="text-xs text-slate-500">Runs with selected model & options above</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {samples.map((s) => (
+                <div
+                  key={s.id}
+                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-1">
+                    <div className="text-sm font-bold text-slate-900 leading-snug">{s.title}</div>
+                    <p className="text-xs text-slate-600 line-clamp-2 font-serif">
+                      {s.text.slice(0, 120).trim()}…
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => handleAnalyze(s.text, s.title)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50 transition"
+                    >
+                      <span>{loading ? "Running..." : "Analyze"}</span>
+                      {!loading && <ArrowRight className="h-3.5 w-3.5" />}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => {
+                        setText(s.text);
+                        setSourceLabel(s.title);
+                        setInputMode("paste");
+                        setError("");
+                      }}
+                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
+                      title="Open text in editor"
+                    >
+                      Edit
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // RESULTS VIEW: Compact Summary Strip + 2-Pane Layout
+  // (Left: Document with Highlights | Right: Findings & Extracted Facts)
+  // ---------------------------------------------------------------------------
+  const visibleClauses = result.clauses.filter((cl) => {
+    if (filterCat === "ALL") return true;
+    if (filterCat === "TAGGED") return cl.predicted_categories.length > 0;
+    return cl.predicted_categories.some((p) => p.category === filterCat);
+  });
+
+  const reviewFlags = result.flags.filter(
+    (f) => (RULE_META[f.rule_id]?.severity || "info") === "review"
+  );
+  const infoFlags = result.flags.filter(
+    (f) => (RULE_META[f.rule_id]?.severity || "info") !== "review"
+  );
+
+  const prologBadge = (() => {
+    if (!result.prolog_check) {
+      return {
+        label: "Prolog: Skipped",
+        cls: "border-slate-200 bg-slate-100 text-slate-700",
+      };
+    }
+    if (!result.prolog_check.swipl_available) {
+      return {
+        label: "Prolog: Unavailable",
+        cls: "border-slate-200 bg-slate-100 text-slate-700",
+      };
+    }
+    if (result.prolog_check.agreement_pct === 100) {
+      return {
+        label: "Prolog: 100% Agreed",
+        cls: "border-emerald-200 bg-emerald-50 text-emerald-800",
+      };
+    }
+    return {
+      label: `Prolog: ${result.prolog_check.agreement_pct}% Agreed`,
+      cls: "border-rose-200 bg-rose-50 text-rose-800",
+    };
+  })();
+
+  return (
+    <div className="space-y-4">
+      {/* Compact Summary Strip */}
+      <section className="rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold tracking-tight text-slate-950 truncate">
+              {sourceLabel}
+            </h2>
+            <p className="text-xs text-slate-600 mt-0.5">
+              Model: <strong className="text-slate-800">{result.model.toUpperCase()}</strong>
+              <span className="mx-1.5 text-slate-400">·</span>
+              {result.mode === "no_headings" ? "Headings stripped" : "With headings"}
+              <span className="mx-1.5 text-slate-400">·</span>
+              <strong className="text-slate-800">{DISCLAIMER_TEXT}</strong>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setResult(null)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              New Analysis
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                downloadTextFile("legal_audit_report.md", buildMarkdownReport(result), "text/markdown")
+              }
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 transition"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              Export MD
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                downloadTextFile("legal_audit_report.json", buildJsonExport(result), "application/json")
+              }
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 transition"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export JSON
+            </button>
+          </div>
+        </div>
+
+        {/* Metric Pills & Prolog Badge */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-800">
+              <FileText className="h-3.5 w-3.5 text-slate-500" />
+              {result.summary.total_clauses} Clauses ({result.summary.flagged_clauses} matched)
+            </span>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
+                reviewFlags.length > 0
+                  ? "border-rose-200 bg-rose-50 text-rose-800"
+                  : "border-slate-200 bg-slate-50 text-slate-700"
+              }`}
+            >
+              <ShieldAlert className="h-3.5 w-3.5" />
+              {reviewFlags.length > 0
+                ? `${reviewFlags.length} Review recommended`
+                : "No flag (review)"}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-900">
+              <BookmarkCheck className="h-3.5 w-3.5" />
+              {infoFlags.length} Informational
+            </span>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${prologBadge.cls}`}
+            >
+              <Scale className="h-3.5 w-3.5" />
+              {prologBadge.label}
             </span>
           </div>
 
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => handleAnalyze()}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 disabled:opacity-50 transition"
-          >
-            <Scale className="h-4 w-4" />
-            {loading ? "Analyzing..." : "Analyze Contract"}
-          </button>
+          {onOpenGuide && (
+            <button
+              type="button"
+              onClick={onOpenGuide}
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-950"
+            >
+              <HelpCircle className="h-3.5 w-3.5" />
+              Reference Guide
+            </button>
+          )}
         </div>
-
-        {error && (
-          <div className="mt-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
       </section>
 
-      {/* Results Workspace */}
-      {result && (
-        <div className="space-y-5">
-          {/* KPI + Extracted Facts Bar */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-6">
-                <div>
-                  <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                    Clauses
-                  </div>
-                  <div className="text-xl font-bold text-slate-900">
-                    {result.summary.total_clauses}
-                  </div>
-                </div>
-                <div className="h-8 w-px bg-slate-200" />
-                <div>
-                  <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                    Key Clauses
-                  </div>
-                  <div className="text-xl font-bold text-slate-900">
-                    {result.summary.flagged_clauses}
-                  </div>
-                </div>
-                <div className="h-8 w-px bg-slate-200" />
-                <div>
-                  <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                    Flags Fired
-                  </div>
-                  <div className="text-xl font-bold text-amber-600">
-                    {result.summary.total_flags}
-                  </div>
-                </div>
-                {result.prolog_check && (
-                  <>
-                    <div className="h-8 w-px bg-slate-200" />
-                    <div>
-                      <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                        SWI-Prolog Check
-                      </div>
-                      {result.prolog_check.swipl_available ? (
-                        <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
-                          <CheckCircle2 className="h-4 w-4" />
-                          {result.prolog_check.agreement_pct}% Agreed
-                        </div>
-                      ) : (
-                        <div className="text-xs font-medium text-slate-500">swipl unavailable</div>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    downloadTextFile(
-                      "legal_audit_report.json",
-                      JSON.stringify(result, null, 2),
-                      "application/json"
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Export JSON
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    downloadTextFile("legal_audit_report.md", buildMarkdownReport(result), "text/markdown")
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
-                >
-                  <FileText className="h-3.5 w-3.5" />
-                  Export Markdown
-                </button>
-              </div>
+      {/* 2-Pane Layout: Left Document with Highlights | Right Findings & Extracted Facts */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        {/* LEFT PANE: Document with Highlights */}
+        <section className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
+          <div className="border-b border-slate-200 bg-slate-50/90 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">Contract Document Viewer</h3>
+              <p className="text-[11px] text-slate-600">
+                Amber highlights mark extracted facts · Colored borders mark rule-supporting clauses
+              </p>
             </div>
+            <select
+              value={filterCat}
+              onChange={(e) => setFilterCat(e.target.value)}
+              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none"
+            >
+              <option value="ALL">All clauses ({result.clauses.length})</option>
+              <option value="TAGGED">Matched only ({result.summary.flagged_clauses})</option>
+              {result.summary.categories_detected.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat} ({result.summary.category_counts[cat]})
+                </option>
+              ))}
+            </select>
+          </div>
 
-            {/* Extracted Facts Strip */}
-            <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-semibold text-slate-500 mr-1">Extracted Facts:</span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">
-                Termination Notice:{" "}
-                <strong>
-                  {result.facts.termination_notice_days.length
-                    ? `${result.facts.termination_notice_days.join(", ")} days`
-                    : "None"}
-                </strong>
-              </span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">
-                Renewal Notice:{" "}
-                <strong>
-                  {result.facts.renewal_notice_days.length
-                    ? `${result.facts.renewal_notice_days.join(", ")} days`
-                    : "None"}
-                </strong>
-              </span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">
-                Governing Law:{" "}
-                <strong>{result.facts.governing_laws.join(", ") || "None"}</strong>
-              </span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">
-                Liability Cap:{" "}
-                <strong>{result.facts.liability_caps.join("; ") || "None"}</strong>
-              </span>
-            </div>
-          </section>
+          <div className="max-h-[700px] overflow-y-auto divide-y divide-slate-100">
+            {visibleClauses.length === 0 ? (
+              <div className="p-8 text-center text-sm text-slate-600">
+                No clauses match the current filter.
+              </div>
+            ) : (
+              visibleClauses.map((cl) => {
+                const clauseRules = result.flags.filter((f) =>
+                  f.supporting_clause_ids.includes(cl.clause_id)
+                );
+                const hasReviewRule = clauseRules.some(
+                  (f) => (RULE_META[f.rule_id]?.severity || "info") === "review"
+                );
+                const hasInfoRule = clauseRules.length > 0 && !hasReviewRule;
+                const isSelected = activeClauseId === cl.clause_id;
+                const isPulsing = highlightedClauseId === cl.clause_id;
 
-          {/* Split-Pane Reader + Explanations */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            {/* Left Pane: Annotated Contract Reader */}
-            <section className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-              <div className="border-b border-slate-200 bg-slate-50/80 px-4 py-3">
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <h3 className="text-sm font-semibold text-slate-900">
-                    Annotated Contract Reader
-                  </h3>
-                  <span className="text-xs text-slate-500">
-                    Showing {visibleClauses.length} of {result.clauses.length} clauses
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Filter className="h-3.5 w-3.5 text-slate-400 mr-1" />
-                  <button
-                    type="button"
-                    onClick={() => setFilterCat("ALL")}
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium border transition ${
-                      filterCat === "ALL"
-                        ? "bg-slate-900 text-white border-slate-900"
-                        : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+                return (
+                  <article
+                    key={cl.clause_id}
+                    ref={(el) => {
+                      clauseRefs.current[cl.clause_id] = el;
+                    }}
+                    onClick={() => setActiveClauseId(cl.clause_id)}
+                    className={`px-5 py-4 transition border-l-4 ${
+                      hasReviewRule
+                        ? "border-l-rose-500"
+                        : hasInfoRule
+                        ? "border-l-sky-500"
+                        : "border-l-transparent"
+                    } ${isSelected ? "bg-slate-50/80" : "bg-white hover:bg-slate-50/40"} ${
+                      isPulsing ? "clause-highlight" : ""
                     }`}
                   >
-                    All
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFilterCat("FLAGGED")}
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium border transition ${
-                      filterCat === "FLAGGED"
-                        ? "bg-slate-900 text-white border-slate-900"
-                        : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
-                    }`}
-                  >
-                    Key Clauses Only ({result.summary.flagged_clauses})
-                  </button>
-                  {result.summary.categories_detected.map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setFilterCat(cat)}
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium border transition ${
-                        filterCat === cat
-                          ? "bg-slate-900 text-white border-slate-900"
-                          : CATEGORY_STYLES[cat] || "bg-slate-100 text-slate-700 border-slate-200"
-                      }`}
-                    >
-                      {cat} ({result.summary.category_counts[cat]})
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="divide-y divide-slate-100 max-h-[680px] overflow-y-auto">
-                {visibleClauses.map((cl) => {
-                  const isHighlighted = highlightedIds.includes(cl.clause_id);
-                  return (
-                    <article
-                      key={cl.clause_id}
-                      id={`clause-${cl.clause_id}`}
-                      className={`p-4 transition ${
-                        isHighlighted
-                          ? "bg-amber-50/70 ring-2 ring-inset ring-amber-400 clause-highlight"
-                          : cl.predicted_categories.length > 0
-                          ? "bg-white"
-                          : "bg-slate-50/30"
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-[11px] font-semibold rounded bg-slate-100 px-1.5 py-0.5 text-slate-600">
-                            Clause {cl.clause_number}
-                          </span>
-                          {cl.heading && (
-                            <span className="text-xs font-semibold text-slate-700">
-                              {cl.heading}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {cl.predicted_categories.map((p) => (
-                            <span
-                              key={p.category}
-                              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
-                                CATEGORY_STYLES[p.category] || "bg-slate-100 text-slate-700"
-                              }`}
-                            >
-                              {p.category}
-                              {result.model !== "baseline" && (
-                                <span className="font-mono opacity-75">
-                                  {Math.round(p.probability * 100)}%
-                                </span>
-                              )}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                      <p className="font-serif text-sm leading-relaxed text-slate-800 whitespace-pre-wrap">
-                        {cl.text}
-                      </p>
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Right Pane: Forward-Chaining Rules & Traceable Explanations */}
-            <section className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-              <div className="border-b border-slate-200 bg-slate-50/80 px-4 py-3 flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-slate-900">
-                  Fired Rules & Traceable Explanations
-                </h3>
-                <span className="text-xs font-mono text-slate-500">R1–R10</span>
-              </div>
-
-              <div className="p-4 space-y-3 max-h-[680px] overflow-y-auto">
-                {result.flags.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500">
-                    No informational rules fired for this contract.
-                  </div>
-                ) : (
-                  result.flags.map((flag) => (
-                    <div
-                      key={flag.rule_id}
-                      className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2.5 hover:border-slate-300 transition"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center justify-center rounded-md bg-slate-900 px-2 py-0.5 font-mono text-xs font-bold text-white">
-                            {flag.rule_id}
-                          </span>
-                          <span className="text-sm font-semibold text-slate-900">
-                            {flag.flag_name}
-                          </span>
-                        </div>
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                            flag.iteration > 1
-                              ? "bg-purple-100 text-purple-800"
-                              : "bg-slate-200/70 text-slate-700"
-                          }`}
-                        >
-                          {flag.iteration > 1 && <GitBranch className="h-3 w-3" />}
-                          Pass {flag.iteration}
-                          {flag.iteration > 1 ? " · Chained" : ""}
+                    <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
+                      <div className="flex flex-wrap items-baseline gap-2">
+                        <span className="font-mono text-xs font-bold text-slate-500">
+                          {cl.clause_number.startsWith("#")
+                            ? `§${cl.clause_index + 1}`
+                            : `Clause ${cl.clause_number}`}
                         </span>
+                        {cl.heading && (
+                          <h4 className="text-sm font-bold text-slate-900">{cl.heading}</h4>
+                        )}
                       </div>
 
-                      <p className="text-xs text-slate-600">{flag.message}</p>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {clauseRules.map((f) => {
+                          const isRev = (RULE_META[f.rule_id]?.severity || "info") === "review";
+                          return (
+                            <button
+                              key={f.rule_id}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                jumpToRule(f.rule_id);
+                              }}
+                              className={`rounded-md px-2 py-0.5 text-[11px] font-semibold border transition ${
+                                isRev
+                                  ? "border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100"
+                                  : "border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100"
+                              }`}
+                              title={RULE_META[f.rule_id]?.title || f.flag_name}
+                            >
+                              {f.rule_id}: {RULE_META[f.rule_id]?.title || f.flag_name}
+                            </button>
+                          );
+                        })}
 
-                      {/* Facts Used */}
-                      <div className="flex flex-wrap gap-1">
-                        {flag.facts_used.map((fact, idx) => (
-                          <span
-                            key={idx}
-                            className="rounded bg-white border border-slate-200 px-1.5 py-0.5 font-mono text-[10px] text-slate-700"
+                        {onSendToPlayground && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSendToPlayground(cl.text);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-900 hover:text-white hover:border-slate-900 transition"
+                            title="Open this clause in the What-If Comparator"
                           >
-                            {fact}
+                            <FlaskConical className="h-3 w-3" />
+                            What-If
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <p className="font-serif text-[15px] leading-7 text-slate-900 whitespace-pre-wrap">
+                      {renderHighlightedClauseText(cl.text, result.facts)}
+                    </p>
+
+                    {cl.predicted_categories.length > 0 && (
+                      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                        {cl.predicted_categories.map((p) => (
+                          <span
+                            key={p.category}
+                            title={CATEGORY_DESCRIPTIONS[p.category] || p.category}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-800"
+                          >
+                            <span>{p.category}</span>
+                            {result.model !== "baseline" && (
+                              <span className="font-mono font-bold text-slate-600">
+                                {(p.probability * 100).toFixed(0)}%
+                              </span>
+                            )}
                           </span>
                         ))}
                       </div>
+                    )}
+                  </article>
+                );
+              })
+            )}
+          </div>
+        </section>
 
-                      {/* Supporting Clause Jump Buttons */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
-                        {flag.supporting_clause_ids.length > 0 ? (
-                          <button
-                            type="button"
-                            onClick={() => jumpToClauses(flag.supporting_clause_ids)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-900 underline decoration-amber-400 underline-offset-2"
-                          >
-                            Highlight Clause{" "}
-                            {flag.clause_numbers.length
-                              ? flag.clause_numbers.join(", ")
-                              : "Evidence"}
-                          </button>
-                        ) : (
-                          <span className="text-[11px] italic text-slate-500">
-                            Absence rule (no matching clause found)
-                          </span>
-                        )}
-                        <span className="inline-flex items-center gap-1 text-[10px] text-slate-400">
-                          <ShieldAlert className="h-3 w-3" />
-                          {flag.disclaimer}
-                        </span>
+        {/* RIGHT PANE: Extracted Facts + Findings / Technical Trace */}
+        <aside className="lg:col-span-5 space-y-4">
+          {/* Extracted Key Terms */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Extracted Facts
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {[
+                {
+                  label: "Termination Notice",
+                  icon: Clock,
+                  value: result.facts.termination_notice_days.length
+                    ? result.facts.termination_notice_days.map((d) => `${d} days`).join(", ")
+                    : null,
+                },
+                {
+                  label: "Renewal Notice",
+                  icon: CalendarClock,
+                  value: result.facts.renewal_notice_days.length
+                    ? result.facts.renewal_notice_days.map((d) => `${d} days`).join(", ")
+                    : null,
+                },
+                {
+                  label: "Governing Law",
+                  icon: Landmark,
+                  value: result.facts.governing_laws.length
+                    ? result.facts.governing_laws.join(", ")
+                    : null,
+                },
+                {
+                  label: "Liability Cap",
+                  icon: Shield,
+                  value: result.facts.liability_caps.length
+                    ? result.facts.liability_caps.join("; ")
+                    : null,
+                },
+              ].map((fact) => {
+                const Icon = fact.icon;
+                return (
+                  <div
+                    key={fact.label}
+                    className={`rounded-xl border px-3 py-2.5 flex items-start gap-2.5 ${
+                      fact.value
+                        ? "border-slate-200 bg-white"
+                        : "border-dashed border-slate-300 bg-slate-50/70"
+                    }`}
+                  >
+                    <Icon
+                      className={`h-4 w-4 mt-0.5 shrink-0 ${
+                        fact.value ? "text-amber-700" : "text-slate-400"
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-medium text-slate-600">{fact.label}</div>
+                      <div
+                        className={`text-xs break-words ${
+                          fact.value ? "font-bold text-slate-950" : "italic text-slate-500"
+                        }`}
+                      >
+                        {fact.value || "Not specified"}
                       </div>
                     </div>
-                  ))
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Findings / Technical Trace Panel */}
+          <section className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div className="border-b border-slate-200 bg-slate-50/90 px-4 py-2.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setRightTab("findings")}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    rightTab === "findings"
+                      ? "bg-slate-900 text-white"
+                      : "text-slate-700 hover:bg-white"
+                  }`}
+                >
+                  Rule Findings ({result.flags.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRightTab("trace")}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    rightTab === "trace"
+                      ? "bg-slate-900 text-white"
+                      : "text-slate-700 hover:bg-white"
+                  }`}
+                >
+                  Rule Trace
+                </button>
+              </div>
+              <span className="text-[11px] text-slate-500">R1–R10</span>
+            </div>
+
+            {rightTab === "findings" ? (
+              result.flags.length === 0 ? (
+                <div className="p-6 text-center space-y-1">
+                  <span className="inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                    No flag
+                  </span>
+                  <p className="text-xs text-slate-600 pt-1">
+                    No symbolic rules fired for this contract.
+                  </p>
+                </div>
+              ) : (
+                <div className="max-h-[520px] overflow-y-auto divide-y divide-slate-200">
+                  {result.flags.map((flag) => {
+                    const meta = RULE_META[flag.rule_id] || {
+                      title: flag.flag_name.replace(/_/g, " "),
+                      severity: "info",
+                      plainWhy: flag.message,
+                    };
+                    const isReview = meta.severity === "review";
+                    const isOpen = expandedRuleId === flag.rule_id;
+
+                    return (
+                      <div
+                        key={flag.rule_id}
+                        className={`border-l-4 ${
+                          isReview ? "border-l-rose-500" : "border-l-sky-500"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setExpandedRuleId(isOpen ? null : flag.rule_id)}
+                          className={`w-full px-4 py-3 flex items-start justify-between gap-2 text-left transition ${
+                            isOpen ? "bg-slate-50" : "hover:bg-slate-50/70"
+                          }`}
+                        >
+                          <div className="flex items-start gap-2 min-w-0">
+                            <span className="mt-0.5 text-slate-500 shrink-0">
+                              {isOpen ? (
+                                <ChevronDown className="h-4 w-4" />
+                              ) : (
+                                <ChevronRight className="h-4 w-4" />
+                              )}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-mono text-xs font-bold text-slate-500">
+                                  {flag.rule_id}
+                                </span>
+                                <span className="text-xs font-bold text-slate-950">
+                                  {meta.title}
+                                </span>
+                              </div>
+                              {!isOpen && (
+                                <p className="mt-0.5 text-xs text-slate-600 line-clamp-1">
+                                  {meta.plainWhy}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          <span
+                            className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                              isReview
+                                ? "bg-rose-100 text-rose-800"
+                                : "bg-sky-100 text-sky-900"
+                            }`}
+                          >
+                            {isReview ? "Review recommended" : "Informational"}
+                          </span>
+                        </button>
+
+                        {isOpen && (
+                          <div className="px-4 pb-3.5 pt-1 pl-10 bg-slate-50/70 border-t border-slate-100 space-y-2.5">
+                            <p className="text-xs text-slate-800 leading-relaxed">{meta.plainWhy}</p>
+
+                            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                              <span className="font-semibold text-slate-700">Evidence:</span>
+                              {flag.supporting_clause_ids.length > 0 ? (
+                                flag.supporting_clause_ids.map((cid, idx) => (
+                                  <button
+                                    key={cid}
+                                    type="button"
+                                    onClick={() => jumpToClause(cid)}
+                                    className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-900 hover:bg-slate-900 hover:text-white transition"
+                                  >
+                                    Clause {flag.clause_numbers[idx] || idx + 1} →
+                                  </button>
+                                ))
+                              ) : (
+                                <span className="italic text-slate-600">
+                                  Absence rule — no matching clause found
+                                </span>
+                              )}
+                            </div>
+
+                            <div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setOpenRuleTraces((prev) => ({
+                                    ...prev,
+                                    [flag.rule_id]: !prev[flag.rule_id],
+                                  }))
+                                }
+                                className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 hover:text-slate-950"
+                              >
+                                {openRuleTraces[flag.rule_id] ? (
+                                  <ChevronDown className="h-3 w-3" />
+                                ) : (
+                                  <ChevronRight className="h-3 w-3" />
+                                )}
+                                {openRuleTraces[flag.rule_id] ? "Hide trace" : "Show trace"}
+                              </button>
+                              {openRuleTraces[flag.rule_id] && (
+                                <div className="mt-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-mono text-slate-700 space-y-1">
+                                  <div>
+                                    <strong>rule:</strong> {flag.rule_id} ({flag.flag_name}) ·{" "}
+                                    <strong>pass:</strong> {flag.iteration}
+                                  </div>
+                                  <div>
+                                    <strong>facts_used:</strong> [{flag.facts_used.join(", ")}]
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )
+            ) : (
+              <div className="p-4 overflow-x-auto max-h-[520px] overflow-y-auto">
+                {result.flags.length === 0 ? (
+                  <p className="text-xs text-slate-600">No flag — no rules fired.</p>
+                ) : (
+                  <table className="w-full text-left text-[11px] border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-slate-600">
+                        <th className="py-1.5 pr-2 font-semibold">Rule</th>
+                        <th className="py-1.5 pr-2 font-semibold">Pass</th>
+                        <th className="py-1.5 pr-2 font-semibold">Clauses</th>
+                        <th className="py-1.5 font-semibold">Facts Used</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 font-mono">
+                      {result.flags.map((f) => (
+                        <tr key={f.rule_id}>
+                          <td className="py-2 pr-2 font-bold text-slate-950">{f.rule_id}</td>
+                          <td className="py-2 pr-2 text-slate-700">{f.iteration}</td>
+                          <td className="py-2 pr-2 text-slate-700">
+                            {f.clause_numbers.length ? f.clause_numbers.join(", ") : "N/A"}
+                          </td>
+                          <td className="py-2 text-slate-700">{f.facts_used.join(" AND ")}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 )}
               </div>
-            </section>
-          </div>
-        </div>
-      )}
+            )}
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }

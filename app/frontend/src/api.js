@@ -18,6 +18,11 @@ export async function fetchSamples() {
   return handleJson(res);
 }
 
+export async function fetchEvaluation() {
+  const res = await fetch(`${API_BASE}/api/evaluation`);
+  return handleJson(res);
+}
+
 export async function analyzeContract({ text, model, useHeadings, checkProlog }) {
   const res = await fetch(`${API_BASE}/api/analyze/contract`, {
     method: "POST",

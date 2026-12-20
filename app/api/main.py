@@ -7,8 +7,10 @@ Security & privacy properties:
 """
 
 from contextlib import asynccontextmanager
+import csv
+import json
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -26,17 +28,67 @@ from legal_ai.service import (
 from app.api.schemas import ClauseRequest, ContractRequest
 
 MAX_UPLOAD_BYTES = MAX_CONTRACT_CHARS  # 250 KB UTF-8 plain text cap
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+REPORTS_DIR = PROJECT_ROOT / "reports"
 
 
-def create_app(frozen_dir: str | Path = "models/frozen") -> FastAPI:
-    state: dict[str, LegalReasoningService | None] = {"service": None}
+def _load_evaluation_reports(reports_dir: Path = REPORTS_DIR) -> dict[str, Any]:
+    """Read locked evaluation JSON and experiment log CSV once (read-only)."""
+    test_eval_path = reports_dir / "test_evaluation.json"
+    experiments_path = reports_dir / "experiments.csv"
+
+    if not test_eval_path.exists():
+        raise FileNotFoundError(f"Missing evaluation report: {test_eval_path}")
+
+    with test_eval_path.open("r", encoding="utf-8") as fh:
+        test_evaluation = json.load(fh)
+
+    experiments: list[dict[str, Any]] = []
+    if experiments_path.exists():
+        with experiments_path.open("r", encoding="utf-8", newline="") as fh:
+            for row in csv.DictReader(fh):
+                parsed = dict(row)
+                for num_key in (
+                    "val_macro_p",
+                    "val_macro_r",
+                    "val_macro_f1",
+                    "val_contract_macro_p",
+                    "val_contract_macro_r",
+                    "val_contract_macro_f1",
+                ):
+                    val = parsed.get(num_key)
+                    if val not in (None, ""):
+                        try:
+                            parsed[num_key] = float(val)
+                        except ValueError:
+                            pass
+                experiments.append(parsed)
+
+    return {
+        "test_evaluation": test_evaluation,
+        "experiments": experiments,
+        "disclaimer": DISCLAIMER,
+    }
+
+
+def create_app(
+    frozen_dir: str | Path = "models/frozen",
+    reports_dir: str | Path = REPORTS_DIR,
+) -> FastAPI:
+    state: dict[str, Any] = {"service": None, "evaluation": None}
+    resolved_reports = Path(reports_dir)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         state["service"] = LegalReasoningService(frozen_dir=frozen_dir)
+        try:
+            state["evaluation"] = _load_evaluation_reports(resolved_reports)
+        except FileNotFoundError:
+            state["evaluation"] = None
         yield
         state["service"] = None
+        state["evaluation"] = None
 
     app = FastAPI(
         title="Explainable Legal Document Reasoning API",
@@ -87,6 +139,17 @@ def create_app(frozen_dir: str | Path = "models/frozen") -> FastAPI:
     @app.get("/api/samples")
     def samples():
         return {"samples": SAMPLE_CONTRACTS}
+
+    @app.get("/api/evaluation")
+    def evaluation():
+        cached = state.get("evaluation")
+        if cached is None:
+            try:
+                cached = _load_evaluation_reports(resolved_reports)
+                state["evaluation"] = cached
+            except FileNotFoundError as exc:
+                raise HTTPException(status_code=404, detail=str(exc)) from None
+        return cached
 
     @app.post("/api/analyze/clause")
     def analyze_clause(req: ClauseRequest):
